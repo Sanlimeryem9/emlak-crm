@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Emlak CRM</title>
+    <title>@ViewData["Title"] - Şanlı Gayrimenkul</title>
+    <link rel="icon" type="image/png" href="~/img/logo-mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -14,9 +17,8 @@
 <body>
 <div class="app">
     <aside class="sidebar">
-        <a class="brand" asp-controller="Home" asp-action="Index">
-            <span class="brand-mark">E</span><span class="brand-name">Emlak<span>CRM</span></span>
-            <span class="brand-sub">Ofis Yönetim Sistemi</span>
+        <a class="brand brand-logo" asp-controller="Home" asp-action="Index" title="Şanlı Gayrimenkul Danışmanlığı">
+            <img src="~/img/logo.jpg" alt="Şanlı Gayrimenkul Danışmanlığı" />
         </a>
         <nav>
             <div class="nav-section">Genel</div>
@@ -28,13 +30,13 @@
             <a class="nav-link disabled" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l4-4 4 3 3-3 7 6-4 4-3-2-2 2-3-2-2 1z"/></svg>Anlaşmalar <span class="soon">Yakında</span></a>
             <a class="nav-link disabled" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Raporlar <span class="soon">Yakında</span></a>
         </nav>
-        <div class="sidebar-footer">&copy; 2026 Emlak CRM</div>
+        <div class="sidebar-footer">Emlak CRM &middot; &copy; 2026</div>
     </aside>
 
     <div class="main">
         <header class="topbar">
             <h1>@ViewData["Title"]</h1>
-            <div class="office">Ofis: <strong>Merkez Ofis</strong></div>
+            <div class="office"><strong>Şanlı Gayrimenkul</strong> Danışmanlığı</div>
         </header>
         <main class="content">
             @RenderBody()

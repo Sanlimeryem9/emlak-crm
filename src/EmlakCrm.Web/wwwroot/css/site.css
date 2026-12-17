@@ -272,3 +272,44 @@ body {
 .btn-primary:hover, .btn-primary:focus { background: var(--navy-900); border-color: var(--gold-light); }
 .btn-outline-light { border-color: var(--gold-light); color: var(--gold-light); }
 .btn-outline-light:hover { background: var(--gold); border-color: var(--gold); color: var(--navy-900); }
+
+
+/* ---------- v3: matched to the Şanlı Gayrimenkul logo ---------- */
+:root {
+  --gold: #c9a14a;
+  --gold-light: #f0d78c;
+  --gold-dark: #9c7a2c;
+  --navy-900: #001031;
+  --navy-800: #071a45;
+  --navy-700: #0d2560;
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+}
+body {
+  background:
+    radial-gradient(1100px 600px at 95% -5%, rgba(201, 161, 74, .30), transparent 55%),
+    radial-gradient(700px 500px at 30% 110%, rgba(201, 161, 74, .14), transparent 60%),
+    radial-gradient(900px 700px at -10% 60%, rgba(23, 51, 113, .45), transparent 60%),
+    linear-gradient(160deg, #000b24 0%, #001031 45%, #08214f 80%, #0f2c66 100%);
+  background-attachment: fixed;
+}
+.sidebar { background: rgba(0, 10, 32, .82); }
+.sidebar .brand-logo { padding: 18px 16px 16px; text-align: center; }
+.sidebar .brand-logo img { width: 100%; max-width: 210px; height: auto; display: inline-block; filter: drop-shadow(0 6px 18px rgba(201, 161, 74, .25)); }
+
+/* Display font echoes the logo's engraved serif */
+.topbar h1, .hero h2, .card-lux .card-lux-header h2 {
+  font-family: var(--font-display);
+  letter-spacing: 1.2px;
+}
+.topbar h1 { text-transform: uppercase; font-size: 1.15rem; color: var(--gold-light); }
+.topbar .office { font-family: var(--font-display); letter-spacing: 1px; color: #c7cfe2; }
+.hero h2 { font-size: 1.9rem; }
+.hero h2 span {
+  background: linear-gradient(180deg, #f6e3a3, #c9a14a 60%, #9c7a2c);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sidebar .nav-section { font-family: var(--font-display); letter-spacing: 2px; }
+.btn-gold {
+  background: linear-gradient(180deg, #f6e3a3 0%, #d9b45e 45%, #b38a36 100%);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
