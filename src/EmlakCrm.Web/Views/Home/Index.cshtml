@@ -1,8 +1,74 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero mb-4">
+    <h2>Hoş geldiniz, <span>Merkez Ofis</span></h2>
+    <p>Portföyünüzü, müşterilerinizi ve randevularınızı tek bir yerden yönetin.</p>
+    <a asp-controller="Properties" asp-action="Create" class="btn btn-gold btn-lg me-2">+ Yeni Mülk Ekle</a>
+    <a asp-controller="Properties" asp-action="Index" class="btn btn-outline-light btn-lg">Portföyü Gör</a>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card-lux stat">
+            <span class="stat-icon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg></span>
+            <div><div class="stat-value">@Model.ActiveListings</div><div class="stat-label">Aktif ilan</div></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card-lux stat">
+            <span class="stat-icon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
+            <div><div class="stat-value">@Model.ForSale</div><div class="stat-label">Satılık</div></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card-lux stat">
+            <span class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg></span>
+            <div><div class="stat-value">@Model.ForRent</div><div class="stat-label">Kiralık</div></div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card-lux stat">
+            <span class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M22 19v-1a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg></span>
+            <div><div class="stat-value">@Model.People</div><div class="stat-label">Kayıtlı kişi</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card-lux">
+    <div class="card-lux-header">
+        <div>
+            <h2>Son eklenen mülkler</h2>
+            <div class="gold-rule"></div>
+        </div>
+        <a asp-controller="Properties" asp-action="Index" class="btn btn-sm btn-primary">Tümü</a>
+    </div>
+    @if (Model.Latest.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>
+            <div class="fw-semibold mb-1">Henüz mülk eklenmedi</div>
+            <div class="mb-3">İlk ilanınızı ekleyerek başlayın.</div>
+            <a asp-controller="Properties" asp-action="Create" class="btn btn-gold">+ Yeni Mülk</a>
+        </div>
+    }
+    else
+    {
+        <table class="table table-lux">
+            <thead><tr><th>Başlık</th><th>Tür</th><th>Konum</th><th class="text-end">Fiyat</th></tr></thead>
+            <tbody>
+            @foreach (var p in Model.Latest)
+            {
+                <tr>
+                    <td class="fw-semibold">@p.Title</td>
+                    <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)</td>
+                    <td>@p.Neighborhood.District.Name / @p.Neighborhood.Name</td>
+                    <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
 </div>

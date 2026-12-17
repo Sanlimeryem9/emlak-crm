@@ -1,0 +1,61 @@
+@model List<EmlakCrm.Domain.Entities.Property>
+@{
+    ViewData["Title"] = "Mülkler";
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="card-lux">
+    <div class="card-lux-header">
+        <div>
+            <h2>Portföy <span class="text-muted fw-normal">(@Model.Count)</span></h2>
+            <div class="gold-rule"></div>
+        </div>
+        <a asp-action="Create" class="btn btn-gold">+ Yeni Mülk</a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>
+            <div class="fw-semibold mb-1">Portföyünüz boş</div>
+            <div class="mb-3">İlk mülkü ekleyerek başlayın.</div>
+            <a asp-action="Create" class="btn btn-gold">+ Yeni Mülk</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="table table-lux">
+            <thead>
+                <tr>
+                    <th>Başlık</th>
+                    <th>Tür</th>
+                    <th>Konum</th>
+                    <th class="text-end">m²</th>
+                    <th class="text-end">Fiyat</th>
+                    <th>Sahibi</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@p.Title</td>
+                        <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)</td>
+                        <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
+                        <td class="text-end">@p.AreaM2.ToString("N0")</td>
+                        <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                        <td>@p.Owner.FullName<br /><small class="text-muted">@p.Owner.Phone</small></td>
+                        <td><span class="badge-lux badge-active">@DisplayNames.Of(p.Status)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

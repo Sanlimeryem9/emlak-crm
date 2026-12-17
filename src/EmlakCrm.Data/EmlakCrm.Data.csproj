@@ -14,4 +14,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Seed\turkey-locations.json" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,112 @@
+@using EmlakCrm.Domain.Enums
+@model PropertyFormViewModel
+@{
+    ViewData["Title"] = "Yeni Mülk";
+}
+
+<form asp-action="Create" method="post" class="card-lux card-lux-body p-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-section-title">İlan</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="Örn: Onikişubat'ta 3+1 site içi daire" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Type" class="form-label"></label>
+            <select asp-for="Type" class="form-select">
+                @foreach (var t in Enum.GetValues<PropertyType>())
+                {
+                    <option value="@t">@DisplayNames.Of(t)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ListingType" class="form-label"></label>
+            <select asp-for="ListingType" class="form-select">
+                <option value="@ListingType.Sale">Satılık</option>
+                <option value="@ListingType.Rent">Kiralık</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ListPrice" class="form-label"></label>
+            <input asp-for="ListPrice" class="form-control" type="number" min="0" step="1000" />
+            <span asp-validation-for="ListPrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="AreaM2" class="form-label"></label>
+            <input asp-for="AreaM2" class="form-control" type="number" min="0" step="1" />
+            <span asp-validation-for="AreaM2" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="form-section-title">Konum (Kahramanmaraş)</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label asp-for="DistrictId" class="form-label"></label>
+            <select asp-for="DistrictId" asp-items="ViewBag.Districts" class="form-select" id="district">
+                <option value="0">Seçin…</option>
+            </select>
+            <span asp-validation-for="DistrictId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="NeighborhoodId" class="form-label"></label>
+            <select asp-for="NeighborhoodId" class="form-select" id="neighborhood" data-selected="@Model.NeighborhoodId">
+                <option value="0">Önce ilçe seçin</option>
+            </select>
+            <span asp-validation-for="NeighborhoodId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+    </div>
+
+    <div class="form-section-title">Mülk Sahibi</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="OwnerName" class="form-label"></label>
+            <input asp-for="OwnerName" class="form-control" />
+            <span asp-validation-for="OwnerName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="OwnerPhone" class="form-label"></label>
+            <input asp-for="OwnerPhone" class="form-control" placeholder="05xx xxx xx xx" />
+            <span asp-validation-for="OwnerPhone" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-gold px-4">Kaydet</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const district = document.getElementById('district');
+        const neighborhood = document.getElementById('neighborhood');
+
+        async function loadNeighborhoods() {
+            neighborhood.innerHTML = '<option value="0">Yükleniyor…</option>';
+            if (district.value === '0') {
+                neighborhood.innerHTML = '<option value="0">Önce ilçe seçin</option>';
+                return;
+            }
+            const res = await fetch('/Locations/Neighborhoods?districtId=' + district.value);
+            const items = await res.json();
+            neighborhood.innerHTML = '<option value="0">Seçin…</option>' +
+                items.map(n => `<option value="${n.id}">${n.name}</option>`).join('');
+            neighborhood.value = neighborhood.dataset.selected || '0';
+        }
+
+        district.addEventListener('change', () => { neighborhood.dataset.selected = '0'; loadNeighborhoods(); });
+        if (district.value !== '0') loadNeighborhoods();
+    </script>
+}

@@ -1,26 +1,34 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
+using EmlakCrm.Data;
+using EmlakCrm.Domain.Enums;
 using EmlakCrm.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmlakCrm.Web.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly AppDbContext _db;
 
-    public HomeController(ILogger<HomeController> logger)
-    {
-        _logger = logger;
-    }
+    public HomeController(AppDbContext db) => _db = db;
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
+        var active = _db.Properties.Where(p => p.Status == PropertyStatus.Active);
+        var model = new DashboardViewModel
+        {
+            ActiveListings = await active.CountAsync(),
+            ForSale = await active.CountAsync(p => p.ListingType == ListingType.Sale),
+            ForRent = await active.CountAsync(p => p.ListingType == ListingType.Rent),
+            People = await _db.People.CountAsync(),
+            Latest = await _db.Properties
+                .Include(p => p.Neighborhood).ThenInclude(n => n.District)
+                .OrderByDescending(p => p.CreatedAt)
+                .Take(5)
+                .ToListAsync()
+        };
+        return View(model);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
