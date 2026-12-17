@@ -33,4 +33,9 @@ public class Property : BaseEntity
     // Owner
     public int OwnerId { get; set; }
     public Person Owner { get; set; } = null!;
+
+    // Type-specific details (only one is filled, based on Type)
+    public ApartmentDetail? ApartmentDetail { get; set; }
+    public LandDetail? LandDetail { get; set; }
+    public ShopDetail? ShopDetail { get; set; }
 }
