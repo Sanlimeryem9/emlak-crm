@@ -1,0 +1,47 @@
+@model PersonFormViewModel
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Kişiyi Düzenle" : "Yeni Kişi";
+}
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="card-lux card-lux-body p-4" style="max-width:760px">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-section-title">İletişim</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" placeholder="05xx xxx xx xx" />
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Örn: Hafta içi akşam aranmalı, 3+1 site içi daire arıyor"></textarea>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-gold px-4">Kaydet</button>
+    @if (isEdit)
+    {
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

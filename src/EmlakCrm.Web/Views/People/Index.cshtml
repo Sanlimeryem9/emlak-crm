@@ -1,0 +1,65 @@
+@model List<PersonListItem>
+@{
+    ViewData["Title"] = "Kişiler";
+    var q = ViewBag.Q as string;
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="card-lux">
+    <div class="card-lux-header">
+        <div>
+            <h2>Kişiler <span class="text-muted fw-normal">(@Model.Count)</span></h2>
+            <div class="gold-rule"></div>
+        </div>
+        <a asp-action="Create" class="btn btn-gold">+ Yeni Kişi</a>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <input name="q" value="@q" class="form-control" placeholder="Ara: ad, telefon, e-posta" />
+        <button class="btn btn-gold">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(q)) { <a asp-action="Index" class="btn btn-link">Temizle</a> }
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M22 19v-1a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>
+            <div class="fw-semibold mb-1">@(string.IsNullOrWhiteSpace(q) ? "Henüz kişi yok" : "Sonuç bulunamadı")</div>
+            <div class="mb-3">Mülk sahipleri, mülk eklerken otomatik olarak buraya kaydedilir.</div>
+            <a asp-action="Create" class="btn btn-gold">+ Yeni Kişi</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="table table-lux">
+            <thead>
+                <tr>
+                    <th>Ad soyad</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th class="text-end">Mülk</th>
+                    <th>Kayıt</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var p = item.Person;
+                    <tr>
+                        <td class="fw-semibold"><a asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.FullName</a></td>
+                        <td><a href="tel:@p.Phone" class="row-link">@p.Phone</a></td>
+                        <td>@(p.Email ?? "—")</td>
+                        <td class="text-end">@if (item.PropertyCount > 0) { <span class="badge-lux badge-rent">@item.PropertyCount mülk</span> } else { <span class="text-muted">—</span> }</td>
+                        <td class="text-muted small">@p.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

@@ -1,6 +1,8 @@
+@using EmlakCrm.Domain.Enums
 @model List<EmlakCrm.Domain.Entities.Property>
 @{
     ViewData["Title"] = "Mülkler";
+    var f = (PropertyFilter)ViewBag.Filter;
 }
 
 @if (TempData["Message"] is string msg)
@@ -17,12 +19,37 @@
         <a asp-action="Create" class="btn btn-gold">+ Yeni Mülk</a>
     </div>
 
+    <form method="get" class="filter-bar">
+        <input name="q" value="@f.Q" class="form-control" placeholder="Ara: başlık, adres, mahalle, sahip, telefon" />
+        <select name="type" class="form-select">
+            <option value="">Tüm türler</option>
+            @foreach (var t in Enum.GetValues<PropertyType>()) { <option value="@t" selected="@(f.Type == t)">@DisplayNames.Of(t)</option> }
+        </select>
+        <select name="listing" class="form-select">
+            <option value="">Satılık + Kiralık</option>
+            @foreach (var t in Enum.GetValues<ListingType>()) { <option value="@t" selected="@(f.Listing == t)">@DisplayNames.Of(t)</option> }
+        </select>
+        <select name="status" class="form-select">
+            <option value="">Tüm durumlar</option>
+            @foreach (var t in Enum.GetValues<PropertyStatus>()) { <option value="@t" selected="@(f.Status == t)">@DisplayNames.Of(t)</option> }
+        </select>
+        <select name="damage" class="form-select">
+            <option value="">Hasar: hepsi</option>
+            @foreach (var t in Enum.GetValues<DamageStatus>()) { <option value="@t" selected="@(f.Damage == t)">@DisplayNames.Of(t)</option> }
+        </select>
+        <label class="form-check d-flex align-items-center gap-2 mb-0 text-nowrap">
+            <input type="checkbox" name="safeOnly" value="true" class="form-check-input mt-0" checked="@f.SafeOnly" /> Sadece hasarsız / az hasarlı
+        </label>
+        <button class="btn btn-gold">Filtrele</button>
+        @if (!f.IsEmpty) { <a asp-action="Index" class="btn btn-link">Temizle</a> }
+    </form>
+
     @if (Model.Count == 0)
     {
         <div class="empty-state">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>
-            <div class="fw-semibold mb-1">Portföyünüz boş</div>
-            <div class="mb-3">İlk mülkü ekleyerek başlayın.</div>
+            <div class="fw-semibold mb-1">@(f.IsEmpty ? "Portföyünüz boş" : "Sonuç bulunamadı")</div>
+            <div class="mb-3">@(f.IsEmpty ? "İlk mülkü ekleyerek başlayın." : "Filtreleri değiştirip tekrar deneyin.")</div>
             <a asp-action="Create" class="btn btn-gold">+ Yeni Mülk</a>
         </div>
     }
@@ -46,7 +73,7 @@
                 @foreach (var p in Model)
                 {
                     <tr>
-                        <td class="fw-semibold">@p.Title</td>
+                        <td class="fw-semibold"><a asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a></td>
                         <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)@(p.ApartmentDetail is { } a ? $" · {a.RoomCount}+{a.LivingRoomCount}" : "")</td>
                         <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
                         <td class="text-end">@p.AreaM2.ToString("N0")</td>
@@ -62,8 +89,8 @@
                                 <br /><small class="text-muted">@DisplayNames.Of(p.Building.DamageInfoSource)@(p.Building.ConstructionYear is int y ? $" · {y}" : "")</small>
                             }
                         </td>
-                        <td>@p.Owner.FullName<br /><small class="text-muted">@p.Owner.Phone</small></td>
-                        <td><span class="badge-lux badge-active">@DisplayNames.Of(p.Status)</span></td>
+                        <td><a asp-controller="People" asp-action="Details" asp-route-id="@p.OwnerId" class="row-link">@p.Owner.FullName</a><br /><small class="text-muted">@p.Owner.Phone</small></td>
+                        <td><span class="badge-lux @DisplayNames.StatusClass(p.Status)">@DisplayNames.Of(p.Status)</span></td>
                     </tr>
                 }
             </tbody>

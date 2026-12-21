@@ -1,10 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using EmlakCrm.Domain.Entities;
 using EmlakCrm.Domain.Enums;
 
 namespace EmlakCrm.Web.Models;
 
 public class PropertyFormViewModel
 {
+    public int Id { get; set; }
+
     [Required(ErrorMessage = "Başlık zorunlu")]
     [StringLength(200)]
     [Display(Name = "İlan başlığı")]
@@ -107,4 +110,68 @@ public class PropertyFormViewModel
     [Display(Name = "Mevcut kira (TL)")] public decimal? CurrentMonthlyRent { get; set; }
 
     public bool HasBuilding => Type is PropertyType.Apartment or PropertyType.House or PropertyType.Shop;
+
+    public static PropertyFormViewModel FromEntity(Property p)
+    {
+        var m = new PropertyFormViewModel
+        {
+            Id = p.Id,
+            Title = p.Title,
+            Type = p.Type,
+            ListingType = p.ListingType,
+            ListPrice = p.ListPrice,
+            AreaM2 = p.AreaM2,
+            DistrictId = p.Neighborhood.DistrictId,
+            NeighborhoodId = p.NeighborhoodId,
+            Address = p.Address,
+            Description = p.Description,
+            OwnerName = p.Owner.FullName,
+            OwnerPhone = p.Owner.Phone
+        };
+
+        if (p.Building is { } b)
+        {
+            m.BuildingAddress = b.Address;
+            m.ConstructionYear = b.ConstructionYear;
+            m.FloorCount = b.FloorCount;
+            m.BuiltUnder2018Code = b.BuiltUnder2018Code;
+            m.IsRetrofitted = b.IsRetrofitted;
+            m.DamageStatus = b.DamageStatus;
+            m.DamageInfoSource = b.DamageInfoSource;
+            m.DamageAssessmentDate = b.DamageAssessmentDate;
+        }
+        if (p.ApartmentDetail is { } a)
+        {
+            m.RoomCount = a.RoomCount;
+            m.LivingRoomCount = a.LivingRoomCount;
+            m.BathroomCount = a.BathroomCount;
+            m.Floor = a.Floor;
+            m.Heating = a.Heating;
+            m.MonthlyDues = a.MonthlyDues;
+            m.InGatedCommunity = a.InGatedCommunity;
+            m.IsFurnished = a.IsFurnished;
+            m.HasElevator = a.HasElevator;
+            m.HasParking = a.HasParking;
+            m.HasBalcony = a.HasBalcony;
+            m.EligibleForMortgage = a.EligibleForMortgage;
+        }
+        if (p.LandDetail is { } l)
+        {
+            m.ZoningStatus = l.ZoningStatus;
+            m.FloorAreaRatio = l.FloorAreaRatio;
+            m.IsSharedTitle = l.IsSharedTitle;
+            m.RoadFrontageM = l.RoadFrontageM;
+            m.HasWater = l.HasWater;
+            m.HasElectricity = l.HasElectricity;
+        }
+        if (p.ShopDetail is { } s)
+        {
+            m.FrontageM = s.FrontageM;
+            m.CeilingHeightM = s.CeilingHeightM;
+            m.Floor = s.Floor;
+            m.HasTenant = s.HasTenant;
+            m.CurrentMonthlyRent = s.CurrentMonthlyRent;
+        }
+        return m;
+    }
 }

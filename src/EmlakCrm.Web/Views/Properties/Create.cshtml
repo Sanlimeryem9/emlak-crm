@@ -1,10 +1,12 @@
 @using EmlakCrm.Domain.Enums
 @model PropertyFormViewModel
 @{
-    ViewData["Title"] = "Yeni Mülk";
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Mülkü Düzenle" : "Yeni Mülk";
 }
 
-<form asp-action="Create" method="post" class="card-lux card-lux-body p-4">
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="card-lux card-lux-body p-4">
+    <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
     <div class="form-section-title">İlan</div>
@@ -111,7 +113,7 @@
         </div>
         <div class="col-md-4">
             <label asp-for="DamageAssessmentDate" class="form-label"></label>
-            <input asp-for="DamageAssessmentDate" class="form-control" type="date" />
+            <input asp-for="DamageAssessmentDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
             <span asp-validation-for="DamageAssessmentDate" class="text-danger small"></span>
         </div>
         <div class="col-12">
@@ -270,7 +272,14 @@
     </div>
 
     <button type="submit" class="btn btn-gold px-4">Kaydet</button>
-    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    @if (isEdit)
+    {
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    }
 </form>
 
 @section Scripts {

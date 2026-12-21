@@ -1,0 +1,72 @@
+@model EmlakCrm.Domain.Entities.Person
+@{
+    ViewData["Title"] = Model.FullName;
+    var properties = (List<EmlakCrm.Domain.Entities.Property>)ViewBag.Properties;
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="d-flex align-items-center mb-3">
+    <a asp-action="Index" class="btn btn-link px-0">&larr; Kişiler</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-gold px-3 ms-auto">Düzenle</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-lux">
+            <div class="card-lux-header">
+                <div>
+                    <h2>@Model.FullName</h2>
+                    <div class="gold-rule"></div>
+                </div>
+            </div>
+            <div class="card-lux-body">
+                <dl class="detail-grid single">
+                    <dt>Telefon</dt><dd><a href="tel:@Model.Phone">@Model.Phone</a></dd>
+                    <dt>E-posta</dt><dd>@if (Model.Email is string e) { <a href="mailto:@e">@e</a> } else { <span>—</span> }</dd>
+                    <dt>Kayıt</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="form-section-title mt-3 mb-2">Notlar</div>
+                    <p class="mb-0" style="white-space:pre-line">@Model.Notes</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-lux">
+            <div class="card-lux-header">
+                <h2>Sahip olduğu mülkler <span class="text-muted fw-normal">(@properties.Count)</span></h2>
+            </div>
+            @if (properties.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Bu kişiye kayıtlı mülk yok.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-lux">
+                    <thead><tr><th>Başlık</th><th>Konum</th><th class="text-end">Fiyat</th><th>Hasar</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in properties)
+                        {
+                            <tr>
+                                <td class="fw-semibold"><a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a><br /><small class="text-muted">@DisplayNames.Of(p.ListingType) @DisplayNames.Of(p.Type)</small></td>
+                                <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
+                                <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                                <td>@if (p.Building is { } b) { <span class="badge-lux @DisplayNames.BadgeClass(b.DamageStatus)">@DisplayNames.Of(b.DamageStatus)</span> } else { <span class="text-muted">—</span> }</td>
+                                <td><span class="badge-lux @DisplayNames.StatusClass(p.Status)">@DisplayNames.Of(p.Status)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

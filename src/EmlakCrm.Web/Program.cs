@@ -13,10 +13,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 var app = builder.Build();
 
-// Load reference data (provinces, districts, neighborhoods) on first run.
+// Create/upgrade the database and load reference data (provinces, districts, neighborhoods) on first run.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
     await LocationSeeder.SeedAsync(db);
     await OfficeSeeder.EnsureDefaultOfficeAsync(db);
 }

@@ -62,4 +62,11 @@ public static class DisplayNames
         DamageStatus.Heavy => "badge-dmg-heavy",
         _ => "badge-dmg-unknown"
     };
+
+    public static string StatusClass(PropertyStatus s) => s switch
+    {
+        PropertyStatus.Active => "badge-active",
+        PropertyStatus.Optioned => "badge-rent",
+        _ => "badge-dmg-unknown"
+    };
 }
