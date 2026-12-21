@@ -19,6 +19,8 @@ public class AppDbContext : DbContext
     public DbSet<ApartmentDetail> ApartmentDetails => Set<ApartmentDetail>();
     public DbSet<LandDetail> LandDetails => Set<LandDetail>();
     public DbSet<ShopDetail> ShopDetails => Set<ShopDetail>();
+    public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

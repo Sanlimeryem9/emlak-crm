@@ -1,0 +1,71 @@
+@using EmlakCrm.Domain.Enums
+@model AppointmentFormViewModel
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Randevuyu Düzenle" : "Yeni Randevu";
+}
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="card-lux card-lux-body p-4" style="max-width:900px">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="CustomerRequestId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-section-title">Yer gösterme</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-8">
+            <label asp-for="PropertyId" class="form-label"></label>
+            <select asp-for="PropertyId" asp-items="ViewBag.Properties" class="form-select">
+                <option value="0">Mülk seçin…</option>
+            </select>
+            <span asp-validation-for="PropertyId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="StartsAt" class="form-label"></label>
+            <input asp-for="StartsAt" class="form-control" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+            <span asp-validation-for="StartsAt" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ClientName" class="form-label"></label>
+            <input asp-for="ClientName" class="form-control" />
+            <span asp-validation-for="ClientName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ClientPhone" class="form-label"></label>
+            <input asp-for="ClientPhone" class="form-control" placeholder="05xx xxx xx xx" />
+            <span asp-validation-for="ClientPhone" class="text-danger small"></span>
+        </div>
+        @if (isEdit)
+        {
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    @foreach (var s in Enum.GetValues<AppointmentStatus>()) { <option value="@s">@DisplayNames.Of(s)</option> }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Feedback" class="form-label"></label>
+                <select asp-for="Feedback" class="form-select">
+                    @foreach (var f in Enum.GetValues<AppointmentFeedback>()) { <option value="@f">@DisplayNames.Of(f)</option> }
+                </select>
+            </div>
+        }
+        <div class="col-12">
+            <label asp-for="Notes" class="form-label"></label>
+            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-gold px-4">Kaydet</button>
+    @if (isEdit)
+    {
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

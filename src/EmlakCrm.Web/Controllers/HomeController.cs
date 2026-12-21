@@ -26,6 +26,14 @@ public class HomeController : Controller
                 .Include(p => p.Neighborhood).ThenInclude(n => n.District)
                 .OrderByDescending(p => p.CreatedAt)
                 .Take(5)
+                .ToListAsync(),
+            OpenRequests = await _db.CustomerRequests.CountAsync(r => r.IsOpen),
+            Upcoming = await _db.Appointments
+                .Include(a => a.Person)
+                .Include(a => a.Property)
+                .Where(a => a.Status == AppointmentStatus.Planned && a.StartsAt >= TurkeyTime.TodayStartUtc)
+                .OrderBy(a => a.StartsAt)
+                .Take(5)
                 .ToListAsync()
         };
         return View(model);

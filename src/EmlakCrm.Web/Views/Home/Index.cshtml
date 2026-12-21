@@ -7,26 +7,27 @@
     <h2>Hoş geldiniz, <span>Şanlı Gayrimenkul</span></h2>
     <p>Portföyünüzü, müşterilerinizi ve randevularınızı tek bir yerden yönetin.</p>
     <a asp-controller="Properties" asp-action="Create" class="btn btn-gold btn-lg me-2">+ Yeni Mülk Ekle</a>
-    <a asp-controller="Properties" asp-action="Index" class="btn btn-outline-light btn-lg">Portföyü Gör</a>
+    <a asp-controller="Requests" asp-action="Create" class="btn btn-outline-light btn-lg me-2">+ Müşteri Talebi</a>
+    <a asp-controller="Appointments" asp-action="Create" class="btn btn-outline-light btn-lg">+ Randevu</a>
 </section>
 
 <div class="row g-3 mb-4">
     <div class="col-md-6 col-xl-3">
         <div class="card-lux stat">
             <span class="stat-icon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg></span>
-            <div><div class="stat-value">@Model.ActiveListings</div><div class="stat-label">Aktif ilan</div></div>
+            <div><div class="stat-value">@Model.ActiveListings</div><div class="stat-label">Aktif ilan <small>(@Model.ForSale satılık · @Model.ForRent kiralık)</small></div></div>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
         <div class="card-lux stat">
             <span class="stat-icon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
-            <div><div class="stat-value">@Model.ForSale</div><div class="stat-label">Satılık</div></div>
+            <div><div class="stat-value">@Model.Upcoming.Count</div><div class="stat-label">Yaklaşan randevu</div></div>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
         <div class="card-lux stat">
             <span class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg></span>
-            <div><div class="stat-value">@Model.ForRent</div><div class="stat-label">Kiralık</div></div>
+            <div><div class="stat-value">@Model.OpenRequests</div><div class="stat-label">Açık talep</div></div>
         </div>
     </div>
     <div class="col-md-6 col-xl-3">
@@ -35,6 +36,37 @@
             <div><div class="stat-value">@Model.People</div><div class="stat-label">Kayıtlı kişi</div></div>
         </div>
     </div>
+</div>
+
+<div class="card-lux mb-4">
+    <div class="card-lux-header">
+        <div>
+            <h2>Yaklaşan randevular</h2>
+            <div class="gold-rule"></div>
+        </div>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-primary">Tümü</a>
+    </div>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <div class="card-lux-body text-muted">Planlanmış randevu yok.</div>
+    }
+    else
+    {
+        <table class="table table-lux">
+            <thead><tr><th>Tarih</th><th>Müşteri</th><th>Mülk</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.Upcoming)
+            {
+                <tr>
+                    <td class="fw-semibold text-nowrap">@TurkeyTime.ToLocal(a.StartsAt).ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@a.Person.FullName<br /><small class="text-muted">@a.Person.Phone</small></td>
+                    <td>@a.Property.Title</td>
+                    <td class="text-end"><a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-gold">Aç</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
 </div>
 
 <div class="card-lux">
@@ -62,7 +94,7 @@
             @foreach (var p in Model.Latest)
             {
                 <tr>
-                    <td class="fw-semibold">@p.Title</td>
+                    <td class="fw-semibold"><a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a></td>
                     <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)</td>
                     <td>@p.Neighborhood.District.Name / @p.Neighborhood.Name</td>
                     <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>

@@ -71,6 +71,61 @@ namespace EmlakCrm.Data.Migrations
                     b.ToTable("ApartmentDetails");
                 });
 
+            modelBuilder.Entity("EmlakCrm.Domain.Entities.Appointment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CustomerRequestId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Feedback")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OfficeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerRequestId");
+
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("PropertyId");
+
+                    b.HasIndex("OfficeId", "StartsAt");
+
+                    b.ToTable("Appointments");
+                });
+
             modelBuilder.Entity("EmlakCrm.Domain.Entities.Building", b =>
                 {
                     b.Property<int>("Id")
@@ -160,6 +215,79 @@ namespace EmlakCrm.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Cities");
+                });
+
+            modelBuilder.Entity("EmlakCrm.Domain.Entities.CustomerRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DistrictId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ListingType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<decimal?>("MaxPrice")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<decimal?>("MinAreaM2")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<decimal?>("MinPrice")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<int?>("MinRoomCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OfficeId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("OnlyBuiltAfter2018")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("OnlyDocumentedDamage")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("OnlyUndamaged")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PropertyType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DistrictId");
+
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("OfficeId", "IsOpen");
+
+                    b.ToTable("CustomerRequests");
                 });
 
             modelBuilder.Entity("EmlakCrm.Domain.Entities.District", b =>
@@ -443,6 +571,38 @@ namespace EmlakCrm.Data.Migrations
                     b.Navigation("Property");
                 });
 
+            modelBuilder.Entity("EmlakCrm.Domain.Entities.Appointment", b =>
+                {
+                    b.HasOne("EmlakCrm.Domain.Entities.CustomerRequest", "CustomerRequest")
+                        .WithMany()
+                        .HasForeignKey("CustomerRequestId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("EmlakCrm.Domain.Entities.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EmlakCrm.Domain.Entities.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EmlakCrm.Domain.Entities.Property", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CustomerRequest");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Property");
+                });
+
             modelBuilder.Entity("EmlakCrm.Domain.Entities.Building", b =>
                 {
                     b.HasOne("EmlakCrm.Domain.Entities.Neighborhood", "Neighborhood")
@@ -458,6 +618,30 @@ namespace EmlakCrm.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Neighborhood");
+                });
+
+            modelBuilder.Entity("EmlakCrm.Domain.Entities.CustomerRequest", b =>
+                {
+                    b.HasOne("EmlakCrm.Domain.Entities.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("EmlakCrm.Domain.Entities.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EmlakCrm.Domain.Entities.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("District");
+
+                    b.Navigation("Person");
                 });
 
             modelBuilder.Entity("EmlakCrm.Domain.Entities.District", b =>

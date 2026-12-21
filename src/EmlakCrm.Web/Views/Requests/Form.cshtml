@@ -1,0 +1,103 @@
+@using EmlakCrm.Domain.Enums
+@model RequestFormViewModel
+@{
+    var isEdit = Model.Id != 0;
+    ViewData["Title"] = isEdit ? "Talebi Düzenle" : "Yeni Talep";
+}
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="card-lux card-lux-body p-4">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-section-title">Müşteri</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="ClientName" class="form-label"></label>
+            <input asp-for="ClientName" class="form-control" />
+            <span asp-validation-for="ClientName" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ClientPhone" class="form-label"></label>
+            <input asp-for="ClientPhone" class="form-control" placeholder="05xx xxx xx xx" />
+            <span asp-validation-for="ClientPhone" class="text-danger small"></span>
+            <div class="form-text">Bu numara kayıtlıysa mevcut kişiye bağlanır.</div>
+        </div>
+    </div>
+
+    <div class="form-section-title">Aradığı mülk</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label asp-for="ListingType" class="form-label"></label>
+            <select asp-for="ListingType" class="form-select">
+                @foreach (var t in Enum.GetValues<ListingType>()) { <option value="@t">@DisplayNames.Of(t)</option> }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="PropertyType" class="form-label"></label>
+            <select asp-for="PropertyType" class="form-select">
+                <option value="">Fark etmez</option>
+                @foreach (var t in Enum.GetValues<PropertyType>()) { <option value="@t">@DisplayNames.Of(t)</option> }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DistrictId" class="form-label"></label>
+            <select asp-for="DistrictId" asp-items="ViewBag.Districts" class="form-select">
+                <option value="">Tüm ilçeler</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="MinRoomCount" class="form-label"></label>
+            <input asp-for="MinRoomCount" class="form-control" type="number" min="0" placeholder="Örn: 3" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="MinPrice" class="form-label"></label>
+            <input asp-for="MinPrice" class="form-control" type="number" min="0" step="1000" />
+            <span asp-validation-for="MinPrice" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="MaxPrice" class="form-label"></label>
+            <input asp-for="MaxPrice" class="form-control" type="number" min="0" step="1000" />
+            <div class="form-text">%10'a kadar üstündeki ilanlar da "pazarlık payı" notuyla gösterilir.</div>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="MinAreaM2" class="form-label"></label>
+            <input asp-for="MinAreaM2" class="form-control" type="number" min="0" />
+        </div>
+    </div>
+
+    <div class="form-section-title">Deprem güvenliği</div>
+    <div class="damage-note mb-3">Hasar durumu bilinmeyen binalar, "hasarsız" şartı seçildiğinde eşleşmez.</div>
+    <div class="mb-4">
+        <div class="form-check form-check-inline me-4 mb-2">
+            <input asp-for="OnlyUndamaged" class="form-check-input" />
+            <label asp-for="OnlyUndamaged" class="form-check-label"></label>
+        </div>
+        <div class="form-check form-check-inline me-4 mb-2">
+            <input asp-for="OnlyDocumentedDamage" class="form-check-input" />
+            <label asp-for="OnlyDocumentedDamage" class="form-check-label"></label>
+        </div>
+        <div class="form-check form-check-inline me-4 mb-2">
+            <input asp-for="OnlyBuiltAfter2018" class="form-check-input" />
+            <label asp-for="OnlyBuiltAfter2018" class="form-check-label"></label>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Örn: Okula yakın olsun, en geç Mart'ta taşınmak istiyor"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-gold px-4">Kaydet ve eşleştir</button>
+    @if (isEdit)
+    {
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

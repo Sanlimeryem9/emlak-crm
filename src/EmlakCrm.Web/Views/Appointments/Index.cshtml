@@ -1,0 +1,63 @@
+@model List<EmlakCrm.Domain.Entities.Appointment>
+@{
+    ViewData["Title"] = "Randevular";
+    var past = (bool)ViewBag.Past;
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="card-lux">
+    <div class="card-lux-header">
+        <div>
+            <h2>@(past ? "Geçmiş randevular" : "Yaklaşan randevular") <span class="text-muted fw-normal">(@Model.Count)</span></h2>
+            <div class="gold-rule"></div>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <a asp-action="Index" asp-route-past="@(!past)" class="btn btn-link">@(past ? "Yaklaşanlar" : "Geçmişi göster")</a>
+            <a asp-action="Create" class="btn btn-gold">+ Yeni Randevu</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg>
+            <div class="fw-semibold mb-1">@(past ? "Geçmiş randevu yok" : "Yaklaşan randevu yok")</div>
+            <div class="mb-3">Bir talebin eşleşen mülklerinden ya da buradan randevu oluşturabilirsiniz.</div>
+            <a asp-action="Create" class="btn btn-gold">+ Yeni Randevu</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="table table-lux">
+            <thead><tr><th>Tarih</th><th>Müşteri</th><th>Mülk</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var a in Model)
+            {
+                var local = TurkeyTime.ToLocal(a.StartsAt);
+                <tr>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-id="@a.Id" class="row-link fw-semibold">@local.ToString("dd.MM.yyyy")</a>
+                        <br /><small class="text-muted">@local.ToString("dddd HH:mm", new System.Globalization.CultureInfo("tr-TR"))</small>
+                    </td>
+                    <td>@a.Person.FullName<br /><small class="text-muted">@a.Person.Phone</small></td>
+                    <td><a asp-controller="Properties" asp-action="Details" asp-route-id="@a.PropertyId" class="row-link">@a.Property.Title</a><br /><small class="text-muted">@a.Property.Neighborhood.Name</small></td>
+                    <td>
+                        <span class="badge-lux @DisplayNames.AppointmentClass(a.Status)">@DisplayNames.Of(a.Status)</span>
+                        @if (a.Feedback != EmlakCrm.Domain.Enums.AppointmentFeedback.None) { <span class="badge-lux @DisplayNames.FeedbackClass(a.Feedback)">@DisplayNames.Of(a.Feedback)</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Print" asp-route-id="@a.Id" target="_blank" class="btn btn-sm btn-outline-secondary">Belge</a>
+                        <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-gold">Aç</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

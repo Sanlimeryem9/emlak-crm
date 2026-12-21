@@ -1,0 +1,102 @@
+@using EmlakCrm.Domain.Enums
+@using EmlakCrm.Services
+@model EmlakCrm.Domain.Entities.CustomerRequest
+@{
+    ViewData["Title"] = "Talep: " + Model.Person.FullName;
+    var matches = (List<PropertyMatch>)ViewBag.Matches;
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-link px-0">&larr; Talepler</a>
+    <div class="ms-auto d-flex gap-2">
+        <form asp-action="Toggle" asp-route-id="@Model.Id" method="post">
+            <button class="btn btn-sm btn-outline-light">@(Model.IsOpen ? "Talebi kapat" : "Yeniden aç")</button>
+        </form>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-gold px-3">Düzenle</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-lux">
+            <div class="card-lux-header">
+                <div>
+                    <h2>@Model.Person.FullName</h2>
+                    <div class="gold-rule"></div>
+                </div>
+                <span class="badge-lux @(Model.IsOpen ? "badge-active" : "badge-dmg-unknown")">@(Model.IsOpen ? "Açık" : "Kapalı")</span>
+            </div>
+            <div class="card-lux-body">
+                <dl class="detail-grid single">
+                    <dt>Telefon</dt><dd><a href="tel:@Model.Person.Phone">@Model.Person.Phone</a></dd>
+                    <dt>Aradığı</dt><dd>@DisplayNames.Of(Model.ListingType) @(Model.PropertyType is { } t ? DisplayNames.Of(t) : "(her tür)")</dd>
+                    <dt>İlçe</dt><dd>@(Model.District?.Name ?? "Tüm ilçeler")</dd>
+                    <dt>Bütçe</dt><dd>@DisplayNames.Range(Model.MinPrice, Model.MaxPrice, "TL")</dd>
+                    <dt>Alan</dt><dd>@DisplayNames.Range(Model.MinAreaM2, null, "m²")</dd>
+                    <dt>Oda</dt><dd>@(Model.MinRoomCount is int r ? $"en az {r}" : "Fark etmez")</dd>
+                    <dt>Deprem</dt>
+                    <dd>
+                        @if (Model.OnlyUndamaged) { <div>Hasarsız / az hasarlı</div> }
+                        @if (Model.OnlyDocumentedDamage) { <div>Belgeli hasar bilgisi</div> }
+                        @if (Model.OnlyBuiltAfter2018) { <div>2018 yönetmeliği</div> }
+                        @if (!Model.OnlyUndamaged && !Model.OnlyDocumentedDamage && !Model.OnlyBuiltAfter2018) { <span>Şart yok</span> }
+                    </dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="form-section-title mt-3 mb-2">Notlar</div>
+                    <p class="mb-0" style="white-space:pre-line">@Model.Notes</p>
+                }
+                <a asp-controller="People" asp-action="Details" asp-route-id="@Model.PersonId" class="btn btn-sm btn-outline-secondary mt-3">Kişi kartı</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-lux">
+            <div class="card-lux-header">
+                <div>
+                    <h2>Uygun mülkler <span class="text-muted fw-normal">(@matches.Count)</span></h2>
+                    <div class="gold-rule"></div>
+                </div>
+            </div>
+            @if (matches.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Şu an bu talebe uyan aktif ilan yok. Yeni mülk eklendiğinde burada görünür.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-lux">
+                    <thead><tr><th>Mülk</th><th>Konum</th><th class="text-end">Fiyat</th><th>Hasar</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var m in matches)
+                    {
+                        var p = m.Property;
+                        <tr class="@(m.LastFeedback == AppointmentFeedback.NotInterested ? "row-muted" : "")">
+                            <td>
+                                <a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id" class="row-link fw-semibold">@p.Title</a>
+                                <br /><small class="text-muted">@DisplayNames.Of(p.Type)@(p.ApartmentDetail is { } a ? $" · {a.RoomCount}+{a.LivingRoomCount}" : "") · @p.AreaM2.ToString("N0") m²</small>
+                                @foreach (var note in m.Result.Notes) { <div class="small match-note">@note</div> }
+                                @if (m.LastFeedback is { } fb) { <span class="badge-lux @DisplayNames.FeedbackClass(fb)">@DisplayNames.Of(fb)</span> }
+                            </td>
+                            <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
+                            <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                            <td>@if (p.Building is { } b) { <span class="badge-lux @DisplayNames.BadgeClass(b.DamageStatus)">@DisplayNames.Of(b.DamageStatus)</span> } else { <span class="text-muted">—</span> }</td>
+                            <td class="text-end">
+                                <a asp-controller="Appointments" asp-action="Create" asp-route-propertyId="@p.Id" asp-route-personId="@Model.PersonId" asp-route-requestId="@Model.Id" class="btn btn-sm btn-gold text-nowrap">Randevu</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+/* Printable "Yer Gösterme Belgesi" (A4). */
+@page { size: A4; margin: 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9ecf3; font-family: Georgia, "Times New Roman", serif; color: #111; }
+.toolbar { text-align: center; padding: 14px; }
+.toolbar button {
+  background: linear-gradient(180deg, #f0d78c, #c9a14a); border: 1px solid #9c7a2c; color: #001031;
+  font-weight: 700; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-size: 15px;
+}
+.page { width: 210mm; min-height: 297mm; margin: 0 auto 24px; background: #fff; padding: 16mm; box-shadow: 0 4px 24px rgba(0,0,0,.15); }
+header { display: flex; align-items: center; gap: 18px; border-bottom: 3px solid #c9a14a; padding-bottom: 12px; }
+.logo { height: 70px; border-radius: 6px; }
+.office { font-size: 12px; line-height: 1.5; color: #333; }
+.office-name { font-size: 17px; font-weight: 700; color: #001031; }
+h1 { text-align: center; letter-spacing: 3px; font-size: 22px; color: #001031; margin: 22px 0 4px; }
+.meta { text-align: center; font-size: 12px; color: #555; margin-bottom: 18px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: #9c7a2c; margin: 18px 0 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid #c9ced9; padding: 7px 10px; text-align: left; vertical-align: top; }
+th { width: 32%; background: #f6f3ea; font-weight: 600; }
+.statement { font-size: 13px; line-height: 1.7; margin: 22px 0; text-align: justify; }
+.signatures { display: flex; justify-content: space-between; gap: 40px; margin-top: 30px; font-size: 13px; }
+.signatures > div { flex: 1; text-align: center; }
+.sig-title { font-weight: 700; color: #001031; margin-bottom: 4px; }
+.sig-line { margin-top: 50px; border-top: 1px solid #333; padding-top: 4px; color: #555; }
+footer { margin-top: 30px; font-size: 11px; color: #777; text-align: center; }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none; }
+  .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+}

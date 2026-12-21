@@ -1,0 +1,75 @@
+@using EmlakCrm.Domain.Enums
+@model EmlakCrm.Domain.Entities.Appointment
+@{
+    var local = TurkeyTime.ToLocal(Model.StartsAt);
+    ViewData["Title"] = "Randevu · " + local.ToString("dd.MM.yyyy HH:mm");
+    var p = Model.Property;
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-link px-0">&larr; Randevular</a>
+    <div class="ms-auto d-flex gap-2">
+        <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="btn btn-sm btn-outline-light">Yer gösterme belgesi</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-gold px-3">Düzenle</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-lux">
+            <div class="card-lux-header">
+                <div>
+                    <h2>@local.ToString("dd MMMM yyyy, dddd HH:mm", new System.Globalization.CultureInfo("tr-TR"))</h2>
+                    <div class="gold-rule"></div>
+                </div>
+                <div>
+                    <span class="badge-lux @DisplayNames.AppointmentClass(Model.Status)">@DisplayNames.Of(Model.Status)</span>
+                    @if (Model.Feedback != AppointmentFeedback.None) { <span class="badge-lux @DisplayNames.FeedbackClass(Model.Feedback)">@DisplayNames.Of(Model.Feedback)</span> }
+                </div>
+            </div>
+            <div class="card-lux-body">
+                <dl class="detail-grid single">
+                    <dt>Müşteri</dt><dd><a asp-controller="People" asp-action="Details" asp-route-id="@Model.PersonId">@Model.Person.FullName</a> · <a href="tel:@Model.Person.Phone">@Model.Person.Phone</a></dd>
+                    <dt>Mülk</dt><dd><a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id">@p.Title</a></dd>
+                    <dt>Adres</dt><dd>@p.Address, @p.Neighborhood.Name / @p.Neighborhood.District.Name</dd>
+                    <dt>Fiyat</dt><dd>@p.ListPrice.ToString("N0") TL (@DisplayNames.Of(p.ListingType))</dd>
+                    <dt>Mülk sahibi</dt><dd>@p.Owner.FullName · @p.Owner.Phone</dd>
+                    @if (Model.CustomerRequest is not null)
+                    {
+                        <dt>Talep</dt><dd><a asp-controller="Requests" asp-action="Details" asp-route-id="@Model.CustomerRequestId">Talebe git</a></dd>
+                    }
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="form-section-title mt-3 mb-2">Notlar</div>
+                    <p class="mb-0" style="white-space:pre-line">@Model.Notes</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <form asp-action="Result" asp-route-id="@Model.Id" method="post" class="card-lux">
+            <div class="card-lux-header"><h2>Görüşme sonucu</h2></div>
+            <div class="card-lux-body">
+                <label class="form-label">Durum</label>
+                <select name="status" class="form-select mb-3">
+                    @foreach (var s in Enum.GetValues<AppointmentStatus>()) { <option value="@s" selected="@(s == (Model.Status == AppointmentStatus.Planned ? AppointmentStatus.Done : Model.Status))">@DisplayNames.Of(s)</option> }
+                </select>
+                <label class="form-label">Müşterinin görüşü</label>
+                <select name="feedback" class="form-select mb-3">
+                    @foreach (var f in Enum.GetValues<AppointmentFeedback>()) { <option value="@f" selected="@(f == Model.Feedback)">@DisplayNames.Of(f)</option> }
+                </select>
+                <label class="form-label">Not</label>
+                <textarea name="notes" class="form-control mb-3" rows="3" placeholder="Örn: Mutfağı küçük buldu, 2.7 milyon teklif etti">@Model.Notes</textarea>
+                <button class="btn btn-gold w-100">Sonucu kaydet</button>
+                <div class="form-text mt-2">"İlgilenmiyor" seçilen mülkler, bu müşterinin eşleşme listesinde en alta iner.</div>
+            </div>
+        </form>
+    </div>
+</div>

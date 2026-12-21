@@ -121,3 +121,33 @@ public class PropertyDetailConfiguration :
         b.Property(x => x.CurrentMonthlyRent).HasPrecision(12, 2);
     }
 }
+
+public class CustomerRequestConfiguration : IEntityTypeConfiguration<CustomerRequest>
+{
+    public void Configure(EntityTypeBuilder<CustomerRequest> b)
+    {
+        b.Property(x => x.ListingType).HasConversion<string>().HasMaxLength(10);
+        b.Property(x => x.PropertyType).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.MinPrice).HasPrecision(14, 2);
+        b.Property(x => x.MaxPrice).HasPrecision(14, 2);
+        b.Property(x => x.MinAreaM2).HasPrecision(10, 2);
+        b.HasOne(x => x.Person).WithMany().HasForeignKey(x => x.PersonId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne(x => x.District).WithMany().HasForeignKey(x => x.DistrictId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Office>().WithMany().HasForeignKey(x => x.OfficeId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(x => new { x.OfficeId, x.IsOpen });
+    }
+}
+
+public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
+{
+    public void Configure(EntityTypeBuilder<Appointment> b)
+    {
+        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.Feedback).HasConversion<string>().HasMaxLength(20);
+        b.HasOne(x => x.Property).WithMany().HasForeignKey(x => x.PropertyId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne(x => x.Person).WithMany().HasForeignKey(x => x.PersonId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.CustomerRequest).WithMany().HasForeignKey(x => x.CustomerRequestId).OnDelete(DeleteBehavior.SetNull);
+        b.HasOne<Office>().WithMany().HasForeignKey(x => x.OfficeId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(x => new { x.OfficeId, x.StartsAt });
+    }
+}

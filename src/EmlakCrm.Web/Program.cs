@@ -11,6 +11,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.AddScoped<EmlakCrm.Services.MatchingService>();
+
 var app = builder.Build();
 
 // Create/upgrade the database and load reference data (provinces, districts, neighborhoods) on first run.

@@ -69,4 +69,46 @@ public static class DisplayNames
         PropertyStatus.Optioned => "badge-rent",
         _ => "badge-dmg-unknown"
     };
+
+    public static string Of(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Planned => "Planlandı",
+        AppointmentStatus.Done => "Yapıldı",
+        AppointmentStatus.Cancelled => "İptal",
+        _ => s.ToString()
+    };
+
+    public static string Of(AppointmentFeedback f) => f switch
+    {
+        AppointmentFeedback.Interested => "İlgileniyor",
+        AppointmentFeedback.NotInterested => "İlgilenmiyor",
+        AppointmentFeedback.MadeOffer => "Teklif verdi",
+        _ => "Görüş yok"
+    };
+
+    public static string FeedbackClass(AppointmentFeedback f) => f switch
+    {
+        AppointmentFeedback.Interested => "badge-dmg-none",
+        AppointmentFeedback.MadeOffer => "badge-rent",
+        AppointmentFeedback.NotInterested => "badge-dmg-heavy",
+        _ => "badge-dmg-unknown"
+    };
+
+    public static string AppointmentClass(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Planned => "badge-sale",
+        AppointmentStatus.Done => "badge-active",
+        _ => "badge-dmg-unknown"
+    };
+
+    public static string Money(decimal? v) => v is decimal d ? d.ToString("N0") + " TL" : "—";
+
+    /// <summary>"2.000.000 – 3.000.000 TL", "en fazla 3.000.000 TL" …</summary>
+    public static string Range(decimal? min, decimal? max, string unit) => (min, max) switch
+    {
+        (null, null) => "Fark etmez",
+        (decimal a, null) => $"en az {a:N0} {unit}",
+        (null, decimal b) => $"en fazla {b:N0} {unit}",
+        (decimal a, decimal b) => $"{a:N0} – {b:N0} {unit}"
+    };
 }

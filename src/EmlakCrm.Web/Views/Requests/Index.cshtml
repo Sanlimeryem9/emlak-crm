@@ -1,0 +1,65 @@
+@model List<EmlakCrm.Domain.Entities.CustomerRequest>
+@{
+    ViewData["Title"] = "Talepler";
+    var counts = (Dictionary<int, int>)ViewBag.Counts;
+    var closed = (bool)ViewBag.Closed;
+}
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success border-0 shadow-sm">@msg</div>
+}
+
+<div class="card-lux">
+    <div class="card-lux-header">
+        <div>
+            <h2>@(closed ? "Kapanmış talepler" : "Açık talepler") <span class="text-muted fw-normal">(@Model.Count)</span></h2>
+            <div class="gold-rule"></div>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <a asp-action="Index" asp-route-closed="@(!closed)" class="btn btn-link">@(closed ? "Açık talepler" : "Kapanmışları göster")</a>
+            <a asp-action="Create" class="btn btn-gold">+ Yeni Talep</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <div class="fw-semibold mb-1">@(closed ? "Kapanmış talep yok" : "Açık talep yok")</div>
+            <div class="mb-3">Müşterinin aradığı mülkü kaydedin, uygun ilanlar otomatik eşleşsin.</div>
+            <a asp-action="Create" class="btn btn-gold">+ Yeni Talep</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="table table-lux">
+            <thead><tr><th>Müşteri</th><th>Aradığı</th><th>Bütçe</th><th>Deprem şartı</th><th class="text-end">Uygun mülk</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="fw-semibold"><a asp-action="Details" asp-route-id="@r.Id" class="row-link">@r.Person.FullName</a><br /><small class="text-muted">@r.Person.Phone</small></td>
+                    <td>
+                        <span class="badge-lux @(r.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(r.ListingType)</span>
+                        @(r.PropertyType is { } t ? DisplayNames.Of(t) : "Her tür")@(r.MinRoomCount is int rc ? $" · {rc}+ oda" : "")
+                        <br /><small class="text-muted">@(r.District?.Name ?? "Tüm ilçeler")</small>
+                    </td>
+                    <td class="price">@DisplayNames.Range(r.MinPrice, r.MaxPrice, "TL")</td>
+                    <td class="small">
+                        @if (r.OnlyUndamaged) { <div>Hasarsız / az hasarlı</div> }
+                        @if (r.OnlyDocumentedDamage) { <div>Belgeli</div> }
+                        @if (r.OnlyBuiltAfter2018) { <div>2018 sonrası</div> }
+                        @if (!r.OnlyUndamaged && !r.OnlyDocumentedDamage && !r.OnlyBuiltAfter2018) { <span class="text-muted">—</span> }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@r.Id" class="badge-lux @(counts[r.Id] > 0 ? "badge-active" : "badge-dmg-unknown") text-decoration-none">@counts[r.Id] mülk</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

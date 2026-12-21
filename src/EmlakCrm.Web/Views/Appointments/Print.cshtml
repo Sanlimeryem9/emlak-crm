@@ -1,0 +1,80 @@
+@model EmlakCrm.Domain.Entities.Appointment
+@{
+    Layout = null;
+    var office = (EmlakCrm.Domain.Entities.Office?)ViewBag.Office;
+    var local = TurkeyTime.ToLocal(Model.StartsAt);
+    var p = Model.Property;
+    var isSale = p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Yer Gösterme Belgesi - @Model.Person.FullName</title>
+    <link rel="stylesheet" href="~/css/print.css" asp-append-version="true" />
+</head>
+<body>
+<div class="toolbar no-print">
+    <button onclick="window.print()">Yazdır / PDF olarak kaydet</button>
+</div>
+
+<div class="page">
+    <header>
+        <img src="~/img/logo.jpg" alt="" class="logo" />
+        <div class="office">
+            <div class="office-name">@(office?.Name ?? "Şanlı Gayrimenkul Danışmanlığı")</div>
+            @if (!string.IsNullOrWhiteSpace(office?.Address)) { <div>@office!.Address</div> }
+            @if (!string.IsNullOrWhiteSpace(office?.Phone)) { <div>Tel: @office!.Phone</div> }
+            <div>Yetki Belgesi No: ........................</div>
+        </div>
+    </header>
+
+    <h1>YER GÖSTERME BELGESİ</h1>
+    <div class="meta">Belge No: @Model.Id.ToString("D5") &nbsp;·&nbsp; Tarih: @local.ToString("dd.MM.yyyy HH:mm")</div>
+
+    <h2>Gösterilen Taşınmaz</h2>
+    <table>
+        <tr><th>İlan</th><td>@p.Title</td></tr>
+        <tr><th>Niteliği</th><td>@(isSale ? "Satılık" : "Kiralık") @DisplayNames.Of(p.Type)@(p.ApartmentDetail is { } a ? $", {a.RoomCount}+{a.LivingRoomCount}" : "") · @p.AreaM2.ToString("N0", tr) m²</td></tr>
+        <tr><th>Adres</th><td>@p.Address, @p.Neighborhood.Name@(p.Neighborhood.Name.EndsWith("Mah") ? "." : " Mah."), @p.Neighborhood.District.Name / @p.Neighborhood.District.City.Name</td></tr>
+        <tr><th>Ada / Parsel</th><td>@(p.Block ?? "......") / @(p.Parcel ?? "......")</td></tr>
+        <tr><th>@(isSale ? "Satış bedeli" : "Aylık kira")</th><td>@p.ListPrice.ToString("N0", tr) TL</td></tr>
+        @if (p.Building is { } b)
+        {
+            <tr><th>Bina hasar durumu</th><td>@DisplayNames.Of(b.DamageStatus) (@DisplayNames.Of(b.DamageInfoSource))</td></tr>
+        }
+    </table>
+
+    <h2>Taşınmazı Gören</h2>
+    <table>
+        <tr><th>Adı Soyadı</th><td>@Model.Person.FullName</td></tr>
+        <tr><th>T.C. Kimlik No</th><td>...........................................</td></tr>
+        <tr><th>Telefon</th><td>@Model.Person.Phone</td></tr>
+        <tr><th>Adres</th><td>&nbsp;</td></tr>
+    </table>
+
+    <p class="statement">
+        Yukarıda bilgileri yazılı taşınmaz, @local.ToString("dd MMMM yyyy", tr) tarihinde
+        <strong>@(office?.Name ?? "Şanlı Gayrimenkul Danışmanlığı")</strong> tarafından tarafıma gösterilmiştir.
+        Bu taşınmazı doğrudan veya aracı kullanarak @(isSale ? "satın almam" : "kiralamam") hâlinde, işletmeye
+        ......................................... tutarında / oranında hizmet bedeli ödemeyi kabul ederim.
+    </p>
+
+    <div class="signatures">
+        <div>
+            <div class="sig-title">Taşınmazı Gören</div>
+            <div>@Model.Person.FullName</div>
+            <div class="sig-line">İmza</div>
+        </div>
+        <div>
+            <div class="sig-title">Emlak Danışmanı</div>
+            <div>&nbsp;</div>
+            <div class="sig-line">Kaşe / İmza</div>
+        </div>
+    </div>
+
+    <footer>Bu belge iki nüsha olarak düzenlenmiştir.</footer>
+</div>
+</body>
+</html>

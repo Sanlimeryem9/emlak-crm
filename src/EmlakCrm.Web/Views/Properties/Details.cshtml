@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = Model.Title;
     var sameBuilding = (List<EmlakCrm.Domain.Entities.Property>)ViewBag.SameBuilding;
+    var requests = (List<EmlakCrm.Services.RequestMatch>)ViewBag.Requests;
+    var appointments = (List<EmlakCrm.Domain.Entities.Appointment>)ViewBag.Appointments;
     string YesNo(bool v) => v ? "Var" : "Yok";
 }
 
@@ -23,6 +25,7 @@
             </select>
             <button class="btn btn-sm btn-outline-light">Durumu kaydet</button>
         </form>
+        <a asp-controller="Appointments" asp-action="Create" asp-route-propertyId="@Model.Id" class="btn btn-sm btn-outline-light">+ Randevu</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-gold px-3">Düzenle</a>
     </div>
 </div>
@@ -109,6 +112,65 @@
                 </div>
             </div>
         }
+
+        <div class="card-lux mb-4">
+            <div class="card-lux-header">
+                <div>
+                    <h2>Bu mülkü arayan müşteriler <span class="text-muted fw-normal">(@requests.Count)</span></h2>
+                    <div class="gold-rule"></div>
+                </div>
+            </div>
+            @if (requests.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Bu ilana uyan açık talep yok.</div>
+            }
+            else
+            {
+                <table class="table table-lux">
+                    <thead><tr><th>Müşteri</th><th>Bütçe</th><th>Not</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var m in requests)
+                    {
+                        <tr>
+                            <td><a asp-controller="Requests" asp-action="Details" asp-route-id="@m.Request.Id" class="row-link fw-semibold">@m.Request.Person.FullName</a><br /><a href="tel:@m.Request.Person.Phone" class="small row-link">@m.Request.Person.Phone</a></td>
+                            <td class="price">@DisplayNames.Range(m.Request.MinPrice, m.Request.MaxPrice, "TL")</td>
+                            <td class="small">@foreach (var n in m.Result.Notes) { <div class="match-note">@n</div> }</td>
+                            <td class="text-end"><a asp-controller="Appointments" asp-action="Create" asp-route-propertyId="@Model.Id" asp-route-personId="@m.Request.PersonId" asp-route-requestId="@m.Request.Id" class="btn btn-sm btn-gold">Randevu</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="card-lux mb-4">
+            <div class="card-lux-header">
+                <div>
+                    <h2>Yer göstermeler <span class="text-muted fw-normal">(@appointments.Count)</span></h2>
+                    <div class="gold-rule"></div>
+                </div>
+            </div>
+            @if (appointments.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Henüz randevu yok.</div>
+            }
+            else
+            {
+                <table class="table table-lux">
+                    <thead><tr><th>Tarih</th><th>Müşteri</th><th>Sonuç</th></tr></thead>
+                    <tbody>
+                    @foreach (var ap in appointments)
+                    {
+                        <tr>
+                            <td><a asp-controller="Appointments" asp-action="Details" asp-route-id="@ap.Id" class="row-link">@TurkeyTime.ToLocal(ap.StartsAt).ToString("dd.MM.yyyy HH:mm")</a></td>
+                            <td>@ap.Person.FullName</td>
+                            <td><span class="badge-lux @DisplayNames.AppointmentClass(ap.Status)">@DisplayNames.Of(ap.Status)</span> @if (ap.Feedback != AppointmentFeedback.None) { <span class="badge-lux @DisplayNames.FeedbackClass(ap.Feedback)">@DisplayNames.Of(ap.Feedback)</span> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
     </div>
 
     <div class="col-lg-4">

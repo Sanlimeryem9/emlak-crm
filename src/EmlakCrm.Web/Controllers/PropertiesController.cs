@@ -2,6 +2,7 @@ using EmlakCrm.Data;
 using EmlakCrm.Data.Seed;
 using EmlakCrm.Domain.Entities;
 using EmlakCrm.Domain.Enums;
+using EmlakCrm.Services;
 using EmlakCrm.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,8 +14,13 @@ public class PropertiesController : Controller
 {
     private const string DefaultCity = "Kahramanmaraş";
     private readonly AppDbContext _db;
+    private readonly MatchingService _matching;
 
-    public PropertiesController(AppDbContext db) => _db = db;
+    public PropertiesController(AppDbContext db, MatchingService matching)
+    {
+        _db = db;
+        _matching = matching;
+    }
 
     // GET /Properties?q=&type=&listing=&status=&damage=
     public async Task<IActionResult> Index(PropertyFilter filter)
@@ -60,6 +66,13 @@ public class PropertiesController : Controller
                 .Where(p => p.BuildingId == property.BuildingId && p.Id != id)
                 .OrderBy(p => p.Title)
                 .ToListAsync();
+
+        ViewBag.Requests = await _matching.FindRequestsAsync(property);
+        ViewBag.Appointments = await _db.Appointments
+            .Include(a => a.Person)
+            .Where(a => a.PropertyId == id)
+            .OrderByDescending(a => a.StartsAt)
+            .ToListAsync();
         return View(property);
     }
 

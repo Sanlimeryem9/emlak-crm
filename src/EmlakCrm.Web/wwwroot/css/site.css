@@ -349,3 +349,6 @@ body {
 .damage-card.damage-heavy { border-top-color: #dc3545; }
 .content .btn-link { color: var(--gold-light); text-decoration: none; font-weight: 600; }
 .content .card-lux .btn-link { color: var(--gold-dark); }
+.row-muted td { opacity: .55; }
+.match-note { color: #9c5d00; }
+.match-note::before { content: "• "; }

@@ -46,6 +46,16 @@ public class PeopleController : Controller
             .Where(p => p.OwnerId == id)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
+        ViewBag.Requests = await _db.CustomerRequests
+            .Include(r => r.District)
+            .Where(r => r.PersonId == id)
+            .OrderByDescending(r => r.IsOpen).ThenByDescending(r => r.CreatedAt)
+            .ToListAsync();
+        ViewBag.Appointments = await _db.Appointments
+            .Include(a => a.Property)
+            .Where(a => a.PersonId == id)
+            .OrderByDescending(a => a.StartsAt)
+            .ToListAsync();
         return View(person);
     }
 

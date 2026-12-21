@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = Model.FullName;
     var properties = (List<EmlakCrm.Domain.Entities.Property>)ViewBag.Properties;
+    var requests = (List<EmlakCrm.Domain.Entities.CustomerRequest>)ViewBag.Requests;
+    var appointments = (List<EmlakCrm.Domain.Entities.Appointment>)ViewBag.Appointments;
 }
 
 @if (TempData["Message"] is string msg)
@@ -11,7 +13,11 @@
 
 <div class="d-flex align-items-center mb-3">
     <a asp-action="Index" class="btn btn-link px-0">&larr; Kişiler</a>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-gold px-3 ms-auto">Düzenle</a>
+    <div class="ms-auto d-flex gap-2">
+        <a asp-controller="Requests" asp-action="Create" asp-route-personId="@Model.Id" class="btn btn-sm btn-outline-light">+ Talep</a>
+        <a asp-controller="Appointments" asp-action="Create" asp-route-personId="@Model.Id" class="btn btn-sm btn-outline-light">+ Randevu</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-gold px-3">Düzenle</a>
+    </div>
 </div>
 
 <div class="row g-4">
@@ -66,6 +72,54 @@
                     </tbody>
                 </table>
                 </div>
+            }
+        </div>
+
+        <div class="card-lux mt-4">
+            <div class="card-lux-header"><h2>Talepleri <span class="text-muted fw-normal">(@requests.Count)</span></h2></div>
+            @if (requests.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Kayıtlı talep yok.</div>
+            }
+            else
+            {
+                <table class="table table-lux">
+                    <thead><tr><th>Aradığı</th><th>Bütçe</th><th>Durum</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in requests)
+                    {
+                        <tr>
+                            <td><a asp-controller="Requests" asp-action="Details" asp-route-id="@r.Id" class="row-link fw-semibold">@DisplayNames.Of(r.ListingType) @(r.PropertyType is { } t ? DisplayNames.Of(t) : "(her tür)")</a><br /><small class="text-muted">@(r.District?.Name ?? "Tüm ilçeler")</small></td>
+                            <td class="price">@DisplayNames.Range(r.MinPrice, r.MaxPrice, "TL")</td>
+                            <td><span class="badge-lux @(r.IsOpen ? "badge-active" : "badge-dmg-unknown")">@(r.IsOpen ? "Açık" : "Kapalı")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="card-lux mt-4">
+            <div class="card-lux-header"><h2>Randevuları <span class="text-muted fw-normal">(@appointments.Count)</span></h2></div>
+            @if (appointments.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Randevu yok.</div>
+            }
+            else
+            {
+                <table class="table table-lux">
+                    <thead><tr><th>Tarih</th><th>Mülk</th><th>Sonuç</th></tr></thead>
+                    <tbody>
+                    @foreach (var a in appointments)
+                    {
+                        <tr>
+                            <td><a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="row-link">@TurkeyTime.ToLocal(a.StartsAt).ToString("dd.MM.yyyy HH:mm")</a></td>
+                            <td><a asp-controller="Properties" asp-action="Details" asp-route-id="@a.PropertyId" class="row-link">@a.Property.Title</a></td>
+                            <td><span class="badge-lux @DisplayNames.AppointmentClass(a.Status)">@DisplayNames.Of(a.Status)</span> @if (a.Feedback != EmlakCrm.Domain.Enums.AppointmentFeedback.None) { <span class="badge-lux @DisplayNames.FeedbackClass(a.Feedback)">@DisplayNames.Of(a.Feedback)</span> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
             }
         </div>
     </div>
