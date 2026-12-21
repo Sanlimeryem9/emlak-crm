@@ -48,4 +48,63 @@ public class PropertyFormViewModel
     [Phone]
     [Display(Name = "Sahibinin telefonu")]
     public string OwnerPhone { get; set; } = "";
+
+    // ---------- Building (apartment, house, shop) ----------
+    [StringLength(300)]
+    [Display(Name = "Bina adı / adresi")]
+    public string? BuildingAddress { get; set; }
+
+    [Range(1900, 2100, ErrorMessage = "Geçerli bir yıl girin")]
+    [Display(Name = "Yapım yılı")]
+    public int? ConstructionYear { get; set; }
+
+    [Range(1, 100, ErrorMessage = "Geçerli bir kat sayısı girin")]
+    [Display(Name = "Binanın kat sayısı")]
+    public int? FloorCount { get; set; }
+
+    [Display(Name = "2018 Deprem Yönetmeliği'ne göre yapıldı")]
+    public bool BuiltUnder2018Code { get; set; }
+
+    [Display(Name = "Güçlendirme yapıldı")]
+    public bool IsRetrofitted { get; set; }
+
+    [Display(Name = "Hasar durumu")]
+    public DamageStatus DamageStatus { get; set; } = DamageStatus.Unknown;
+
+    [Display(Name = "Bilginin kaynağı")]
+    public InfoSource DamageInfoSource { get; set; } = InfoSource.Unknown;
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Hasar tespit tarihi")]
+    public DateTime? DamageAssessmentDate { get; set; }
+
+    // ---------- Apartment / house ----------
+    [Range(0, 20)] [Display(Name = "Oda")] public int RoomCount { get; set; } = 3;
+    [Range(0, 5)] [Display(Name = "Salon")] public int LivingRoomCount { get; set; } = 1;
+    [Range(0, 10)] [Display(Name = "Banyo")] public int BathroomCount { get; set; } = 1;
+    [Range(-5, 100)] [Display(Name = "Bulunduğu kat")] public int? Floor { get; set; }
+    [Display(Name = "Isıtma")] public HeatingType Heating { get; set; } = HeatingType.Unknown;
+    [Display(Name = "Aidat (TL)")] public decimal? MonthlyDues { get; set; }
+    [Display(Name = "Site içinde")] public bool InGatedCommunity { get; set; }
+    [Display(Name = "Eşyalı")] public bool IsFurnished { get; set; }
+    [Display(Name = "Asansör")] public bool HasElevator { get; set; }
+    [Display(Name = "Otopark")] public bool HasParking { get; set; }
+    [Display(Name = "Balkon")] public bool HasBalcony { get; set; }
+    [Display(Name = "Krediye uygun")] public bool EligibleForMortgage { get; set; }
+
+    // ---------- Land / field ----------
+    [StringLength(100)] [Display(Name = "İmar durumu")] public string? ZoningStatus { get; set; }
+    [Display(Name = "Emsal (KAKS)")] public decimal? FloorAreaRatio { get; set; }
+    [Display(Name = "Hisseli tapu")] public bool IsSharedTitle { get; set; }
+    [Display(Name = "Yola cephe (m)")] public decimal? RoadFrontageM { get; set; }
+    [Display(Name = "Su var")] public bool HasWater { get; set; }
+    [Display(Name = "Elektrik var")] public bool HasElectricity { get; set; }
+
+    // ---------- Shop ----------
+    [Display(Name = "Cephe genişliği (m)")] public decimal? FrontageM { get; set; }
+    [Display(Name = "Tavan yüksekliği (m)")] public decimal? CeilingHeightM { get; set; }
+    [Display(Name = "Şu an kiracı var")] public bool HasTenant { get; set; }
+    [Display(Name = "Mevcut kira (TL)")] public decimal? CurrentMonthlyRent { get; set; }
+
+    public bool HasBuilding => Type is PropertyType.Apartment or PropertyType.House or PropertyType.Shop;
 }

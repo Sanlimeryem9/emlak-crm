@@ -25,4 +25,41 @@ public static class DisplayNames
         PropertyStatus.Rented => "Kiralandı",
         _ => s.ToString()
     };
+
+    public static string Of(DamageStatus d) => d switch
+    {
+        DamageStatus.None => "Hasarsız",
+        DamageStatus.Light => "Az hasarlı",
+        DamageStatus.Moderate => "Orta hasarlı",
+        DamageStatus.Heavy => "Ağır hasarlı",
+        _ => "Bilinmiyor"
+    };
+
+    public static string Of(InfoSource s) => s switch
+    {
+        InfoSource.Document => "Belgeli",
+        InfoSource.OwnerStatement => "Sahibinin beyanı",
+        _ => "Kaynak yok"
+    };
+
+    public static string Of(HeatingType h) => h switch
+    {
+        HeatingType.None => "Yok",
+        HeatingType.Stove => "Soba",
+        HeatingType.NaturalGasCombi => "Doğalgaz kombi",
+        HeatingType.Central => "Merkezi",
+        HeatingType.FloorHeating => "Yerden ısıtma",
+        HeatingType.AirConditioner => "Klima",
+        _ => "Belirtilmedi"
+    };
+
+    // CSS class for the damage badge
+    public static string BadgeClass(DamageStatus d) => d switch
+    {
+        DamageStatus.None => "badge-dmg-none",
+        DamageStatus.Light => "badge-dmg-light",
+        DamageStatus.Moderate => "badge-dmg-moderate",
+        DamageStatus.Heavy => "badge-dmg-heavy",
+        _ => "badge-dmg-unknown"
+    };
 }

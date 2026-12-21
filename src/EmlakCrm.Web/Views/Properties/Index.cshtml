@@ -37,6 +37,7 @@
                     <th>Konum</th>
                     <th class="text-end">m²</th>
                     <th class="text-end">Fiyat</th>
+                    <th>Bina / Hasar</th>
                     <th>Sahibi</th>
                     <th>Durum</th>
                 </tr>
@@ -46,10 +47,21 @@
                 {
                     <tr>
                         <td class="fw-semibold">@p.Title</td>
-                        <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)</td>
+                        <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)@(p.ApartmentDetail is { } a ? $" · {a.RoomCount}+{a.LivingRoomCount}" : "")</td>
                         <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
                         <td class="text-end">@p.AreaM2.ToString("N0")</td>
                         <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                        <td>
+                            @if (p.Building is null)
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                            else
+                            {
+                                <span class="badge-lux @DisplayNames.BadgeClass(p.Building.DamageStatus)">@DisplayNames.Of(p.Building.DamageStatus)</span>
+                                <br /><small class="text-muted">@DisplayNames.Of(p.Building.DamageInfoSource)@(p.Building.ConstructionYear is int y ? $" · {y}" : "")</small>
+                            }
+                        </td>
                         <td>@p.Owner.FullName<br /><small class="text-muted">@p.Owner.Phone</small></td>
                         <td><span class="badge-lux badge-active">@DisplayNames.Of(p.Status)</span></td>
                     </tr>

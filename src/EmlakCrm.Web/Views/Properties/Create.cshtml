@@ -16,7 +16,7 @@
         </div>
         <div class="col-md-3">
             <label asp-for="Type" class="form-label"></label>
-            <select asp-for="Type" class="form-select">
+            <select asp-for="Type" class="form-select" id="ptype">
                 @foreach (var t in Enum.GetValues<PropertyType>())
                 {
                     <option value="@t">@DisplayNames.Of(t)</option>
@@ -69,6 +69,192 @@
         </div>
     </div>
 
+    <div data-section="building">
+    <div class="form-section-title">Bina ve Deprem Bilgisi</div>
+    <div class="damage-note mb-3">
+        Hasar bilgisi alıcının güvenliği için kritiktir. Belgesi olmayan bilgileri <strong>"Sahibinin beyanı"</strong> olarak işaretleyin.
+        Aynı binadaki diğer daireler için bu bilgiler otomatik kullanılır.
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="BuildingAddress" class="form-label"></label>
+            <input asp-for="BuildingAddress" class="form-control" placeholder="Örn: Gül Apartmanı, Trabzon Cd. No:12 (boşsa ilan adresi kullanılır)" />
+            <span asp-validation-for="BuildingAddress" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ConstructionYear" class="form-label"></label>
+            <input asp-for="ConstructionYear" class="form-control" type="number" />
+            <span asp-validation-for="ConstructionYear" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="FloorCount" class="form-label"></label>
+            <input asp-for="FloorCount" class="form-control" type="number" />
+            <span asp-validation-for="FloorCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DamageStatus" class="form-label"></label>
+            <select asp-for="DamageStatus" class="form-select">
+                @foreach (var d in Enum.GetValues<DamageStatus>())
+                {
+                    <option value="@d">@DisplayNames.Of(d)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DamageInfoSource" class="form-label"></label>
+            <select asp-for="DamageInfoSource" class="form-select">
+                @foreach (var src in Enum.GetValues<InfoSource>())
+                {
+                    <option value="@src">@DisplayNames.Of(src)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DamageAssessmentDate" class="form-label"></label>
+            <input asp-for="DamageAssessmentDate" class="form-control" type="date" />
+            <span asp-validation-for="DamageAssessmentDate" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="BuiltUnder2018Code" class="form-check-input" />
+                <label asp-for="BuiltUnder2018Code" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="IsRetrofitted" class="form-check-input" />
+                <label asp-for="IsRetrofitted" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div data-section="apartment">
+    <div class="form-section-title">Daire Özellikleri</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <label asp-for="RoomCount" class="form-label"></label>
+            <input asp-for="RoomCount" class="form-control" type="number" />
+            <span asp-validation-for="RoomCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="LivingRoomCount" class="form-label"></label>
+            <input asp-for="LivingRoomCount" class="form-control" type="number" />
+            <span asp-validation-for="LivingRoomCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="BathroomCount" class="form-label"></label>
+            <input asp-for="BathroomCount" class="form-control" type="number" />
+            <span asp-validation-for="BathroomCount" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Floor" class="form-label"></label>
+            <input asp-for="Floor" class="form-control" type="number" />
+            <span asp-validation-for="Floor" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="Heating" class="form-label"></label>
+            <select asp-for="Heating" class="form-select">
+                @foreach (var h in Enum.GetValues<HeatingType>())
+                {
+                    <option value="@h">@DisplayNames.Of(h)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="MonthlyDues" class="form-label"></label>
+            <input asp-for="MonthlyDues" class="form-control" type="number" min="0" />
+            <span asp-validation-for="MonthlyDues" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="InGatedCommunity" class="form-check-input" />
+                <label asp-for="InGatedCommunity" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="IsFurnished" class="form-check-input" />
+                <label asp-for="IsFurnished" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="HasElevator" class="form-check-input" />
+                <label asp-for="HasElevator" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="HasParking" class="form-check-input" />
+                <label asp-for="HasParking" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="HasBalcony" class="form-check-input" />
+                <label asp-for="HasBalcony" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="EligibleForMortgage" class="form-check-input" />
+                <label asp-for="EligibleForMortgage" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div data-section="land">
+    <div class="form-section-title">Arsa / Tarla Bilgileri</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label asp-for="ZoningStatus" class="form-label"></label>
+            <input asp-for="ZoningStatus" class="form-control" placeholder="Örn: Konut, Ticari, Tarım" />
+            <span asp-validation-for="ZoningStatus" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="FloorAreaRatio" class="form-label"></label>
+            <input asp-for="FloorAreaRatio" class="form-control" type="number" step="0.01" />
+            <span asp-validation-for="FloorAreaRatio" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <label asp-for="RoadFrontageM" class="form-label"></label>
+            <input asp-for="RoadFrontageM" class="form-control" type="number" step="0.1" />
+            <span asp-validation-for="RoadFrontageM" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="IsSharedTitle" class="form-check-input" />
+                <label asp-for="IsSharedTitle" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="HasWater" class="form-check-input" />
+                <label asp-for="HasWater" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="HasElectricity" class="form-check-input" />
+                <label asp-for="HasElectricity" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div data-section="shop">
+    <div class="form-section-title">Dükkan Bilgileri</div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label asp-for="FrontageM" class="form-label"></label>
+            <input asp-for="FrontageM" class="form-control" type="number" step="0.1" />
+            <span asp-validation-for="FrontageM" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="CeilingHeightM" class="form-label"></label>
+            <input asp-for="CeilingHeightM" class="form-control" type="number" step="0.1" />
+            <span asp-validation-for="CeilingHeightM" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="CurrentMonthlyRent" class="form-label"></label>
+            <input asp-for="CurrentMonthlyRent" class="form-control" type="number" min="0" />
+            <span asp-validation-for="CurrentMonthlyRent" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check form-check-inline me-4 mb-2">
+                <input asp-for="HasTenant" class="form-check-input" />
+                <label asp-for="HasTenant" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    </div>
+
     <div class="form-section-title">Mülk Sahibi</div>
     <div class="row g-3 mb-4">
         <div class="col-md-6">
@@ -108,5 +294,23 @@
 
         district.addEventListener('change', () => { neighborhood.dataset.selected = '0'; loadNeighborhoods(); });
         if (district.value !== '0') loadNeighborhoods();
+
+        // Show only the sections that fit the chosen property type
+        const ptype = document.getElementById('ptype');
+        const sectionsFor = {
+            Apartment: ['building', 'apartment'],
+            House: ['building', 'apartment'],
+            Shop: ['building', 'shop'],
+            Land: ['land'],
+            Field: ['land']
+        };
+        function toggleSections() {
+            const visible = sectionsFor[ptype.value] || [];
+            document.querySelectorAll('[data-section]').forEach(el => {
+                el.style.display = visible.includes(el.dataset.section) ? '' : 'none';
+            });
+        }
+        ptype.addEventListener('change', toggleSections);
+        toggleSections();
     </script>
 }
