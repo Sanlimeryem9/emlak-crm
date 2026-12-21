@@ -21,12 +21,13 @@
 
 <div class="page">
     <header>
-        <img src="~/img/logo.jpg" alt="" class="logo" />
+        <img src="@Url.Action("Logo", "Settings")" alt="" class="logo" />
         <div class="office">
             <div class="office-name">@(office?.Name ?? "Şanlı Gayrimenkul Danışmanlığı")</div>
             @if (!string.IsNullOrWhiteSpace(office?.Address)) { <div>@office!.Address</div> }
             @if (!string.IsNullOrWhiteSpace(office?.Phone)) { <div>Tel: @office!.Phone</div> }
-            <div>Yetki Belgesi No: ........................</div>
+            @if (!string.IsNullOrWhiteSpace(office?.Email)) { <div>@office!.Email</div> }
+            <div>Yetki Belgesi No: @(string.IsNullOrWhiteSpace(office?.AuthorizationNumber) ? "........................" : office!.AuthorizationNumber)</div>
         </div>
     </header>
 

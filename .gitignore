@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # local logs
 *.log
+
+# uploaded photos and logo (stay on the computer, not in git)
+src/EmlakCrm.Web/data/

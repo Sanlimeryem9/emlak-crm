@@ -10,6 +10,9 @@ public class OfficeConfiguration : IEntityTypeConfiguration<Office>
     {
         b.Property(x => x.Name).HasMaxLength(150);
         b.Property(x => x.Phone).HasMaxLength(30);
+        b.Property(x => x.Address).HasMaxLength(300);
+        b.Property(x => x.Email).HasMaxLength(150);
+        b.Property(x => x.AuthorizationNumber).HasMaxLength(50);
         b.Property(x => x.DefaultSaleCommissionRate).HasPrecision(5, 2);
         b.Property(x => x.DefaultRentCommissionRate).HasPrecision(5, 2);
     }
@@ -149,5 +152,16 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         b.HasOne(x => x.CustomerRequest).WithMany().HasForeignKey(x => x.CustomerRequestId).OnDelete(DeleteBehavior.SetNull);
         b.HasOne<Office>().WithMany().HasForeignKey(x => x.OfficeId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(x => new { x.OfficeId, x.StartsAt });
+    }
+}
+
+public class PropertyPhotoConfiguration : IEntityTypeConfiguration<PropertyPhoto>
+{
+    public void Configure(EntityTypeBuilder<PropertyPhoto> b)
+    {
+        b.Property(x => x.FileName).HasMaxLength(100);
+        b.Property(x => x.ContentType).HasMaxLength(50);
+        b.HasOne(x => x.Property).WithMany(p => p.Photos).HasForeignKey(x => x.PropertyId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(x => new { x.PropertyId, x.SortOrder });
     }
 }

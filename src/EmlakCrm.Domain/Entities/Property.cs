@@ -38,4 +38,6 @@ public class Property : BaseEntity
     public ApartmentDetail? ApartmentDetail { get; set; }
     public LandDetail? LandDetail { get; set; }
     public ShopDetail? ShopDetail { get; set; }
+
+    public List<PropertyPhoto> Photos { get; set; } = new();
 }

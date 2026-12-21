@@ -37,7 +37,7 @@
                     <dt>Müşteri</dt><dd><a asp-controller="People" asp-action="Details" asp-route-id="@Model.PersonId">@Model.Person.FullName</a> · <a href="tel:@Model.Person.Phone">@Model.Person.Phone</a></dd>
                     <dt>Mülk</dt><dd><a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id">@p.Title</a></dd>
                     <dt>Adres</dt><dd>@p.Address, @p.Neighborhood.Name / @p.Neighborhood.District.Name</dd>
-                    <dt>Fiyat</dt><dd>@p.ListPrice.ToString("N0") TL (@DisplayNames.Of(p.ListingType))</dd>
+                    <dt>Fiyat</dt><dd>@p.ListPrice.ToString("N0", DisplayNames.Tr) TL (@DisplayNames.Of(p.ListingType))</dd>
                     <dt>Mülk sahibi</dt><dd>@p.Owner.FullName · @p.Owner.Phone</dd>
                     @if (Model.CustomerRequest is not null)
                     {

@@ -12,6 +12,10 @@
 {
     <div class="alert alert-success border-0 shadow-sm">@msg</div>
 }
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-warning border-0 shadow-sm">@err</div>
+}
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <a asp-action="Index" class="btn btn-link px-0">&larr; Portföy</a>
@@ -32,6 +36,51 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
+        <div class="card-lux mb-4" id="photos">
+            <div class="card-lux-header">
+                <div>
+                    <h2>Fotoğraflar <span class="text-muted fw-normal">(@Model.Photos.Count)</span></h2>
+                    <div class="gold-rule"></div>
+                </div>
+                <form asp-controller="Photos" asp-action="Upload" asp-route-propertyId="@Model.Id" method="post" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                    <input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm" style="max-width:260px" required />
+                    <button class="btn btn-sm btn-gold text-nowrap">Yükle</button>
+                </form>
+            </div>
+            @if (Model.Photos.Count == 0)
+            {
+                <div class="card-lux-body text-muted">Henüz fotoğraf yok. Birden fazla fotoğrafı aynı anda seçip yükleyebilirsiniz.</div>
+            }
+            else
+            {
+                var cover = Model.Photos.FirstOrDefault(ph => ph.IsCover) ?? Model.Photos[0];
+                <div class="card-lux-body">
+                    <a href="@Url.Action("File", "Photos", new { id = cover.Id })" target="_blank">
+                        <img src="@Url.Action("File", "Photos", new { id = cover.Id })" class="photo-cover" alt="@Model.Title" id="photo-main" />
+                    </a>
+                    <div class="photo-grid mt-3">
+                        @foreach (var ph in Model.Photos)
+                        {
+                            <div class="photo-thumb @(ph.IsCover ? "is-cover" : "")">
+                                <img src="@Url.Action("File", "Photos", new { id = ph.Id })" alt="" loading="lazy"
+                                     onclick="var m=document.getElementById('photo-main');m.src=this.src;m.parentElement.href=this.src;" />
+                                <div class="photo-actions">
+                                    @if (ph.IsCover)
+                                    {
+                                        <span class="badge-lux badge-rent">Kapak</span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Photos" asp-action="SetCover" asp-route-id="@ph.Id" method="post"><button class="btn btn-link btn-sm p-0">Kapak yap</button></form>
+                                    }
+                                    <form asp-controller="Photos" asp-action="Delete" asp-route-id="@ph.Id" method="post" onsubmit="return confirm('Bu fotoğraf silinsin mi?');"><button class="btn btn-link btn-sm p-0 text-danger">Sil</button></form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
         <div class="card-lux mb-4">
             <div class="card-lux-header">
                 <div>
@@ -39,7 +88,7 @@
                     <div class="gold-rule"></div>
                 </div>
                 <div class="text-end">
-                    <div class="detail-price">@Model.ListPrice.ToString("N0") TL</div>
+                    <div class="detail-price">@Model.ListPrice.ToString("N0", DisplayNames.Tr) TL</div>
                     <span class="badge-lux @(Model.ListingType == ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(Model.ListingType)</span>
                     <span class="badge-lux badge-active">@DisplayNames.Of(Model.Status)</span>
                 </div>
@@ -47,8 +96,8 @@
             <div class="card-lux-body">
                 <dl class="detail-grid">
                     <dt>Tür</dt><dd>@DisplayNames.Of(Model.Type)</dd>
-                    <dt>Alan</dt><dd>@Model.AreaM2.ToString("N0") m²</dd>
-                    <dt>m² fiyatı</dt><dd>@(Model.AreaM2 > 0 ? (Model.ListPrice / Model.AreaM2).ToString("N0") + " TL" : "—")</dd>
+                    <dt>Alan</dt><dd>@Model.AreaM2.ToString("N0", DisplayNames.Tr) m²</dd>
+                    <dt>m² fiyatı</dt><dd>@(Model.AreaM2 > 0 ? (Model.ListPrice / Model.AreaM2).ToString("N0", DisplayNames.Tr) + " TL" : "—")</dd>
                     <dt>Konum</dt><dd>@Model.Neighborhood.Name, @Model.Neighborhood.District.Name / @Model.Neighborhood.District.City.Name</dd>
                     <dt>Adres</dt><dd>@Model.Address</dd>
                     <dt>Eklenme</dt><dd>@Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</dd>
@@ -71,7 +120,7 @@
                         <dt>Banyo</dt><dd>@a.BathroomCount</dd>
                         <dt>Kat</dt><dd>@(a.Floor?.ToString() ?? "—")</dd>
                         <dt>Isıtma</dt><dd>@DisplayNames.Of(a.Heating)</dd>
-                        <dt>Aidat</dt><dd>@(a.MonthlyDues is decimal d ? d.ToString("N0") + " TL" : "—")</dd>
+                        <dt>Aidat</dt><dd>@(a.MonthlyDues is decimal d ? d.ToString("N0", DisplayNames.Tr) + " TL" : "—")</dd>
                     </dl>
                     <div class="d-flex flex-wrap gap-2 mt-3">
                         @foreach (var (label, on) in new[] { ("Site içinde", a.InGatedCommunity), ("Eşyalı", a.IsFurnished), ("Asansör", a.HasElevator), ("Otopark", a.HasParking), ("Balkon", a.HasBalcony), ("Krediye uygun", a.EligibleForMortgage) })
@@ -89,8 +138,8 @@
                 <div class="card-lux-body">
                     <dl class="detail-grid">
                         <dt>İmar durumu</dt><dd>@(l.ZoningStatus ?? "—")</dd>
-                        <dt>Emsal (KAKS)</dt><dd>@(l.FloorAreaRatio?.ToString("0.##") ?? "—")</dd>
-                        <dt>Yola cephe</dt><dd>@(l.RoadFrontageM is decimal r ? r.ToString("0.#") + " m" : "—")</dd>
+                        <dt>Emsal (KAKS)</dt><dd>@(l.FloorAreaRatio?.ToString("0.##", DisplayNames.Tr) ?? "—")</dd>
+                        <dt>Yola cephe</dt><dd>@(l.RoadFrontageM is decimal r ? r.ToString("0.#", DisplayNames.Tr) + " m" : "—")</dd>
                         <dt>Tapu</dt><dd>@(l.IsSharedTitle ? "Hisseli" : "Müstakil")</dd>
                         <dt>Su</dt><dd>@YesNo(l.HasWater)</dd>
                         <dt>Elektrik</dt><dd>@YesNo(l.HasElectricity)</dd>
@@ -104,10 +153,10 @@
                 <div class="card-lux-header"><h2>Dükkan Bilgileri</h2></div>
                 <div class="card-lux-body">
                     <dl class="detail-grid">
-                        <dt>Cephe</dt><dd>@(sd.FrontageM is decimal f ? f.ToString("0.#") + " m" : "—")</dd>
-                        <dt>Tavan yüksekliği</dt><dd>@(sd.CeilingHeightM is decimal c ? c.ToString("0.#") + " m" : "—")</dd>
+                        <dt>Cephe</dt><dd>@(sd.FrontageM is decimal f ? f.ToString("0.#", DisplayNames.Tr) + " m" : "—")</dd>
+                        <dt>Tavan yüksekliği</dt><dd>@(sd.CeilingHeightM is decimal c ? c.ToString("0.#", DisplayNames.Tr) + " m" : "—")</dd>
                         <dt>Kat</dt><dd>@(sd.Floor?.ToString() ?? "—")</dd>
-                        <dt>Kiracı</dt><dd>@(sd.HasTenant ? "Var" + (sd.CurrentMonthlyRent is decimal rent ? $" ({rent:N0} TL/ay)" : "") : "Yok")</dd>
+                        <dt>Kiracı</dt><dd>@(sd.HasTenant ? "Var" + (sd.CurrentMonthlyRent is decimal rent ? $" ({rent.ToString("N0", DisplayNames.Tr)} TL/ay)" : "") : "Yok")</dd>
                     </dl>
                 </div>
             </div>

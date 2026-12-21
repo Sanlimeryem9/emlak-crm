@@ -352,3 +352,15 @@ body {
 .row-muted td { opacity: .55; }
 .match-note { color: #9c5d00; }
 .match-note::before { content: "• "; }
+
+/* ---------- Photos, settings ---------- */
+.photo-cover { width: 100%; max-height: 460px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(201,161,74,.35); background: #0b1a3a; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.photo-thumb { border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: #fff; }
+.photo-thumb.is-cover { border-color: var(--gold); }
+.photo-thumb img { width: 100%; height: 95px; object-fit: cover; cursor: pointer; display: block; }
+.photo-actions { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font-size: .78rem; }
+.photo-actions form { margin: 0; }
+.list-thumb { width: 56px; height: 42px; object-fit: cover; border-radius: 8px; flex: none; border: 1px solid rgba(201,161,74,.4); }
+.list-thumb-empty { display: inline-block; background: linear-gradient(135deg, #e9edf5, #d9deea); }
+.settings-logo { max-width: 100%; max-height: 160px; border-radius: 10px; }

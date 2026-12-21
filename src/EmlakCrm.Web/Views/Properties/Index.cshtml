@@ -73,11 +73,23 @@
                 @foreach (var p in Model)
                 {
                     <tr>
-                        <td class="fw-semibold"><a asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a></td>
+                        <td class="fw-semibold">
+                            <div class="d-flex align-items-center gap-3">
+                                @if (p.Photos.FirstOrDefault() is { } cover)
+                                {
+                                    <img src="@Url.Action("File", "Photos", new { id = cover.Id })" class="list-thumb" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="list-thumb list-thumb-empty"></span>
+                                }
+                                <a asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a>
+                            </div>
+                        </td>
                         <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)@(p.ApartmentDetail is { } a ? $" · {a.RoomCount}+{a.LivingRoomCount}" : "")</td>
                         <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
-                        <td class="text-end">@p.AreaM2.ToString("N0")</td>
-                        <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                        <td class="text-end">@p.AreaM2.ToString("N0", DisplayNames.Tr)</td>
+                        <td class="text-end price">@p.ListPrice.ToString("N0", DisplayNames.Tr) TL</td>
                         <td>
                             @if (p.Building is null)
                             {

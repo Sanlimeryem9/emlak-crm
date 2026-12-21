@@ -64,7 +64,7 @@
                             <tr>
                                 <td class="fw-semibold"><a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a><br /><small class="text-muted">@DisplayNames.Of(p.ListingType) @DisplayNames.Of(p.Type)</small></td>
                                 <td>@p.Neighborhood.District.Name<br /><small class="text-muted">@p.Neighborhood.Name</small></td>
-                                <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                                <td class="text-end price">@p.ListPrice.ToString("N0", DisplayNames.Tr) TL</td>
                                 <td>@if (p.Building is { } b) { <span class="badge-lux @DisplayNames.BadgeClass(b.DamageStatus)">@DisplayNames.Of(b.DamageStatus)</span> } else { <span class="text-muted">—</span> }</td>
                                 <td><span class="badge-lux @DisplayNames.StatusClass(p.Status)">@DisplayNames.Of(p.Status)</span></td>
                             </tr>

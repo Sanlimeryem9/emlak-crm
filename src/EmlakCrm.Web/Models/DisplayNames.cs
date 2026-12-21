@@ -5,6 +5,9 @@ namespace EmlakCrm.Web.Models;
 // Turkish labels for enums shown on screen.
 public static class DisplayNames
 {
+    /// <summary>Turkish culture for numbers on screen: 2.850.000 and 1,5.</summary>
+    public static readonly System.Globalization.CultureInfo Tr = new("tr-TR");
+
     public static string Of(PropertyType t) => t switch
     {
         PropertyType.Apartment => "Daire",
@@ -101,14 +104,14 @@ public static class DisplayNames
         _ => "badge-dmg-unknown"
     };
 
-    public static string Money(decimal? v) => v is decimal d ? d.ToString("N0") + " TL" : "—";
+    public static string Money(decimal? v) => v is decimal d ? d.ToString("N0", Tr) + " TL" : "—";
 
     /// <summary>"2.000.000 – 3.000.000 TL", "en fazla 3.000.000 TL" …</summary>
     public static string Range(decimal? min, decimal? max, string unit) => (min, max) switch
     {
         (null, null) => "Fark etmez",
-        (decimal a, null) => $"en az {a:N0} {unit}",
-        (null, decimal b) => $"en fazla {b:N0} {unit}",
-        (decimal a, decimal b) => $"{a:N0} – {b:N0} {unit}"
+        (decimal a, null) => $"en az {a.ToString("N0", Tr)} {unit}",
+        (null, decimal b) => $"en fazla {b.ToString("N0", Tr)} {unit}",
+        (decimal a, decimal b) => $"{a.ToString("N0", Tr)} – {b.ToString("N0", Tr)} {unit}"
     };
 }

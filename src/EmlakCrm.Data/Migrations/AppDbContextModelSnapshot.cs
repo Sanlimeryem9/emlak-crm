@@ -378,7 +378,12 @@ namespace EmlakCrm.Data.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Address")
-                        .HasColumnType("text");
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("AuthorizationNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -390,6 +395,10 @@ namespace EmlakCrm.Data.Migrations
                     b.Property<decimal>("DefaultSaleCommissionRate")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -530,6 +539,49 @@ namespace EmlakCrm.Data.Migrations
                     b.HasIndex("OfficeId", "Status", "ListingType", "Type");
 
                     b.ToTable("Properties");
+                });
+
+            modelBuilder.Entity("EmlakCrm.Domain.Entities.PropertyPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsCover")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PropertyId", "SortOrder");
+
+                    b.ToTable("PropertyPhotos");
                 });
 
             modelBuilder.Entity("EmlakCrm.Domain.Entities.ShopDetail", b =>
@@ -718,6 +770,17 @@ namespace EmlakCrm.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("EmlakCrm.Domain.Entities.PropertyPhoto", b =>
+                {
+                    b.HasOne("EmlakCrm.Domain.Entities.Property", "Property")
+                        .WithMany("Photos")
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Property");
+                });
+
             modelBuilder.Entity("EmlakCrm.Domain.Entities.ShopDetail", b =>
                 {
                     b.HasOne("EmlakCrm.Domain.Entities.Property", "Property")
@@ -744,6 +807,8 @@ namespace EmlakCrm.Data.Migrations
                     b.Navigation("ApartmentDetail");
 
                     b.Navigation("LandDetail");
+
+                    b.Navigation("Photos");
 
                     b.Navigation("ShopDetail");
                 });

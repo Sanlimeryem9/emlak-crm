@@ -30,6 +30,7 @@ public class PropertiesController : Controller
             .Include(p => p.Owner)
             .Include(p => p.Building)
             .Include(p => p.ApartmentDetail)
+            .Include(p => p.Photos.Where(ph => ph.IsCover))
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(filter.Q))
@@ -165,6 +166,7 @@ public class PropertiesController : Controller
         .Include(p => p.ApartmentDetail)
         .Include(p => p.LandDetail)
         .Include(p => p.ShopDetail)
+        .Include(p => p.Photos.OrderBy(ph => ph.SortOrder))
         .FirstOrDefaultAsync(p => p.Id == id);
 
     // Copies form values onto the entity. Used by both Create and Edit.

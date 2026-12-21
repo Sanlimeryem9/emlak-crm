@@ -1,10 +1,11 @@
 @model DashboardViewModel
+@inject CurrentOffice CurrentOffice
 @{
     ViewData["Title"] = "Ana Sayfa";
 }
 
 <section class="hero mb-4">
-    <h2>Hoş geldiniz, <span>Şanlı Gayrimenkul</span></h2>
+    <h2>Hoş geldiniz, <span>@((await CurrentOffice.GetAsync()).Name)</span></h2>
     <p>Portföyünüzü, müşterilerinizi ve randevularınızı tek bir yerden yönetin.</p>
     <a asp-controller="Properties" asp-action="Create" class="btn btn-gold btn-lg me-2">+ Yeni Mülk Ekle</a>
     <a asp-controller="Requests" asp-action="Create" class="btn btn-outline-light btn-lg me-2">+ Müşteri Talebi</a>
@@ -97,7 +98,7 @@
                     <td class="fw-semibold"><a asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id" class="row-link">@p.Title</a></td>
                     <td><span class="badge-lux @(p.ListingType == EmlakCrm.Domain.Enums.ListingType.Sale ? "badge-sale" : "badge-rent")">@DisplayNames.Of(p.ListingType)</span> @DisplayNames.Of(p.Type)</td>
                     <td>@p.Neighborhood.District.Name / @p.Neighborhood.Name</td>
-                    <td class="text-end price">@p.ListPrice.ToString("N0") TL</td>
+                    <td class="text-end price">@p.ListPrice.ToString("N0", DisplayNames.Tr) TL</td>
                 </tr>
             }
             </tbody>
